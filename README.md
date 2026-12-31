@@ -4,6 +4,10 @@
 
 An interactive single-paputok New Year's Eve web experience built for the **CLAUDE PRO GIVEAWAY: Online Paputok Edition**.
 
+This project was created for the online paputok challenge organized by **Daniel Zan Baltazar**.
+
+Created by **Jacken James**. Visit the [GitHub profile](https://github.com/samcorp-sudo).
+
 ## Highlights
 - **Single Hero Paputok** sitting on a Manila barangay rooftop stage with glowing parols and twinkling stars.
 - **Expressive Cartoon Animations** — blinks, breathes, tracks your cursor, panics & sweats when hovered or lit, waves its arms, crouches with squash-and-stretch, and blasts high into the sky.
