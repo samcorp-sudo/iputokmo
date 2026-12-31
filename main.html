@@ -153,17 +153,28 @@
   .brand .countdown{margin-top:10px;text-shadow:0 2px 14px rgba(0,0,0,.75)}
   .creator-link{display:inline-flex;margin-top:8px;color:#8fdcff;font-size:11px;font-weight:800;text-decoration:none}
   .creator-link:hover,.creator-link:focus-visible{color:#fff;text-decoration:underline}
+  .facebook-link{
+    display:inline-flex;margin-top:8px;color:#8eb8ff;font-size:11px;font-weight:800;
+    text-decoration:none
+  }
+  .facebook-link:hover,.facebook-link:focus-visible{color:#fff;text-decoration:underline}
   .share-link{
     display:inline-flex;margin:8px 0 0 8px;padding:0;border:0;background:none;
     color:#ffd166;font-family:inherit;font-size:11px;font-weight:800;line-height:1.2;cursor:pointer
   }
   .share-link:hover,.share-link:focus-visible{color:#fff;text-decoration:underline}
   .notify-now{
-    display:block;margin-top:10px;padding:8px 11px;border:1px solid rgba(255,209,102,.35);
+    display:inline-flex;margin-top:10px;margin-right:8px;padding:8px 11px;border:1px solid rgba(255,209,102,.35);
     border-radius:999px;background:rgba(255,209,102,.12);color:#ffd166;cursor:pointer;
     font:800 10px/1 inherit;letter-spacing:.05em;text-transform:uppercase
   }
   .notify-now:hover,.notify-now:focus-visible{background:rgba(255,209,102,.22);color:#fff}
+  .sound-icon{
+    display:inline-block;vertical-align:middle;width:36px;height:36px;padding:0;
+    border:1px solid rgba(255,255,255,.16);border-radius:12px;background:rgba(255,255,255,.08);
+    color:#fff;cursor:pointer;font-size:17px;line-height:34px
+  }
+  .sound-icon:hover,.sound-icon:focus-visible{background:rgba(255,255,255,.18)}
 
   /* ---------- Kinetic Synced Lyric / Meme Overlay ---------- */
   .meme-stage{
@@ -260,7 +271,7 @@
   /* ---------- Dock ---------- */
   .dock{
     position:fixed;left:24px;bottom:132px;transform:none;
-    z-index:5;display:flex;align-items:center;gap:8px;padding:7px;
+    z-index:5;display:none;align-items:center;gap:8px;padding:7px;
     border-radius:999px;
     background:rgba(255,255,255,.065);
     border:1px solid rgba(255,255,255,.13);
@@ -277,6 +288,7 @@
     text-transform:uppercase;
   }
   .dock button:hover{background:rgba(255,255,255,.12);color:#fff}
+  .dock:has(#btnSkip:not(.hidden)){display:flex}
   .dock button:active{transform:scale(.94)}
   .dock button.primary{
     background:linear-gradient(180deg,#ffdb58 0%,#ff7b14 100%);
@@ -300,7 +312,7 @@
   .dock button.hidden{display:none}
   .dock #btnLight{display:none}
   .dock #btnSound{
-    flex:0 0 42px;width:42px;height:42px;padding:0;border-radius:14px;
+    display:none;flex:0 0 42px;width:42px;height:42px;padding:0;border-radius:14px;
     font-size:18px;letter-spacing:0
   }
 
@@ -388,8 +400,10 @@
   <strong>Online Paputok Edition</strong>
   <p>Organized by <b>Daniel Zan Baltazar</b> · Tap the cracker to start</p>
   <a class="creator-link" href="https://github.com/samcorp-sudo" target="_blank" rel="noopener noreferrer">Created by Jacken James · GitHub ↗</a>
+  <a class="facebook-link" href="https://www.facebook.com/itsmejacken/about" target="_blank" rel="noopener noreferrer">Follow Jacken James on Facebook ↗</a>
   <button class="share-link" id="btnShare" type="button">↗ Share with friends</button>
   <button class="notify-now" id="notifyNowButton" type="button">🔔 Enable notifications now</button>
+  <button class="sound-icon" id="btnSoundCard" type="button" aria-label="Mute sound" title="Mute sound">🔊</button>
 </aside>
 
 <!-- Animated text synced to pero-what-if.mp3 -->
@@ -593,6 +607,7 @@
   const btnLight         = document.getElementById('btnLight');
   const btnSkip          = document.getElementById('btnSkip');
   const btnSound         = document.getElementById('btnSound');
+  const btnSoundCard     = document.getElementById('btnSoundCard');
   const maintenanceBanner = document.getElementById('maintenanceBanner');
   const maintenanceClose  = document.getElementById('maintenanceClose');
   const btnShare          = document.getElementById('btnShare');
@@ -2284,6 +2299,14 @@
     memeAudio.muted = !state.sound;
     if (!state.sound) stopSizzle();
     else resumeAudio();
+  });
+
+  btnSoundCard.addEventListener('click', (e) => {
+    e.stopPropagation();
+    btnSound.click();
+    btnSoundCard.textContent = state.sound ? '🔊' : '🔇';
+    btnSoundCard.setAttribute('aria-label', state.sound ? 'Mute sound' : 'Turn sound on');
+    btnSoundCard.setAttribute('title', state.sound ? 'Mute sound' : 'Turn sound on');
   });
 
   maintenanceClose.addEventListener('click', (e) => {
