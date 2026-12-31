@@ -11,6 +11,7 @@
 <script defer src="/_vercel/insights/script.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
+  button{touch-action:manipulation}
   html,body{height:100%;min-height:100dvh;overflow:hidden}
   body{
     background:
@@ -137,30 +138,6 @@
   }
   .new-year-notice .notice-close{position:absolute}
   .notice-close:hover,.notice-close:focus-visible{background:rgba(255,255,255,.22)}
-  .new-year-caption{
-    min-height:24px;margin:12px 0 2px;color:#fff8e8;font-size:16px;font-weight:900;
-    letter-spacing:.02em;text-shadow:0 0 18px rgba(255,170,60,.55);
-    transition:color .25s,transform .25s,text-shadow .25s;
-    transform-origin:center
-  }
-  .new-year-caption.punch{
-    background:linear-gradient(180deg,#fffef7 0%,#ffd86b 55%,#ff6b2b 100%);
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-    font-size:21px;filter:drop-shadow(0 5px 18px rgba(255,110,30,.45))
-  }
-  .new-year-caption.whisper{color:rgba(225,230,255,.92);font-size:15px;font-style:italic}
-  .new-year-caption.animate-pop{animation:newYearPop .52s cubic-bezier(.18,1.35,.35,1) both}
-  .new-year-caption.animate-whisper{animation:newYearWhisper .6s ease both}
-  @keyframes newYearPop{
-    0%{opacity:0;transform:scale(.82) translateY(10px);filter:blur(4px)}
-    55%{opacity:1;transform:scale(1.07) translateY(-2px);filter:blur(0)}
-    100%{opacity:1;transform:scale(1) translateY(0);filter:blur(0)}
-  }
-  @keyframes newYearWhisper{
-    0%{opacity:0;transform:translateY(8px);letter-spacing:.12em}
-    100%{opacity:1;transform:translateY(0);letter-spacing:.02em}
-  }
-
   /* ---------- Challenge Credit ---------- */
   .challenge-card{
     position:fixed;left:30px;bottom:24px;z-index:3;pointer-events:auto;
@@ -422,14 +399,11 @@
 <section class="new-year-notice" id="newYearNotice" role="dialog" aria-labelledby="newYearTitle" aria-modal="false">
   <button class="notice-close" id="noticeClose" type="button" aria-label="Close New Year notice">×</button>
   <h2 id="newYearTitle">🎆 Happy New Year 2027!</h2>
-  <div class="new-year-caption" id="newYearCaption">Ready for the countdown?</div>
-  <p>Turn on notifications <strong>now</strong> so you won’t miss the New Year celebration and sound!</p>
+  <p>Turn on notifications <strong>now</strong> so you won’t miss the New Year celebration!</p>
   <button class="notify-button" id="notifyButton" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Zm-8.5 12h5a2.5 2.5 0 0 1-5 0Z"/></svg> Enable notifications now</button>
-  <button class="notify-button" id="playNewYearButton" type="button">▶ Play New Year sound</button>
   <br>
   <button class="notice-dismiss" id="noticeDismiss" type="button">Maybe later</button>
 </section>
-<audio id="newYearAudio" src="new-year-2027.mp3" preload="auto" hidden></audio>
 
 <aside class="challenge-card" aria-label="Challenge information">
   <div class="eyebrow">Claude Pro Giveaway</div>
@@ -653,9 +627,6 @@
   const notifyNowButton   = document.getElementById('notifyNowButton');
   const noticeDismiss     = document.getElementById('noticeDismiss');
   const noticeClose       = document.getElementById('noticeClose');
-  const playNewYearButton = document.getElementById('playNewYearButton');
-  const newYearAudio      = document.getElementById('newYearAudio');
-  const newYearCaption    = document.getElementById('newYearCaption');
   const countdown         = document.getElementById('countdown');
   const newYear2027       = new Date(2027, 0, 1, 0, 0, 0);
   let newYearAnnounced = false;
@@ -696,13 +667,10 @@
     });
   }
 
-  newYearAudio.addEventListener('timeupdate', updateNewYearCaption);
-
   function showNewYearNotice(){
     if (newYearAnnounced) return;
     newYearAnnounced = true;
     newYearNotice.classList.add('show');
-    playNewYearSound();
     if ('Notification' in window && Notification.permission === 'granted'){
       new Notification('🎆 Happy New Year 2027!', {
         body: 'IPUTOKMO is ready. Open it for the New Year celebration!'
@@ -729,7 +697,6 @@
   setInterval(updateCountdown, 1000);
 
   async function requestNotifications(button){
-    if (newYearAnnounced) playNewYearSound();
     if (!('Notification' in window)){
       button.textContent = 'Notifications unavailable';
       return;
@@ -745,11 +712,6 @@
 
   notifyButton.addEventListener('click', () => requestNotifications(notifyButton));
   notifyNowButton.addEventListener('click', () => requestNotifications(notifyNowButton));
-  playNewYearButton.addEventListener('click', () => {
-    playNewYearSound();
-    playNewYearButton.textContent = '✓ Playing New Year sound';
-  });
-
   function closeNewYearNotice(e){
     if (e){ e.preventDefault(); e.stopPropagation(); }
     newYearNotice.classList.remove('show');
@@ -763,20 +725,6 @@
     if (target === noticeClose || target === noticeDismiss) closeNewYearNotice(e);
   });
 
-  // Some mobile browsers do not reliably synthesize a click after a touch.
-  [playNewYearButton, notifyButton, notifyNowButton, btnSoundCard, btnShare].forEach((button) => {
-    button.addEventListener('touchend', (e) => {
-      if (e.cancelable) e.preventDefault();
-      button.click();
-    }, { passive: false });
-  });
-
-  [noticeClose, noticeDismiss].forEach((button) => {
-    button.addEventListener('touchend', (e) => {
-      if (e.cancelable) e.preventDefault();
-      closeNewYearNotice(e);
-    }, { passive: false });
-  });
   const countNum         = document.getElementById('countNum');
   const hint             = document.getElementById('hint');
   const vignette         = document.getElementById('vignette');
