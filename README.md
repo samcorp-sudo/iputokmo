@@ -1,6 +1,6 @@
 # iputokmo 🎆
 
-**TAKBO NA! — Super Lolo Pro Max (Online Paputok Edition)**
+**IPUTOKMO — Super Lolo Pro Max (Online Paputok Edition)**
 
 An interactive single-paputok New Year's Eve web experience built for the **CLAUDE PRO GIVEAWAY: Online Paputok Edition**.
 
