@@ -105,6 +105,33 @@
   }
   .maintenance-close:hover,.maintenance-close:focus-visible{background:rgba(255,255,255,.2)}
 
+  .new-year-notice{
+    position:fixed;left:50%;top:50%;z-index:8;transform:translate(-50%,-50%) scale(.96);
+    width:min(390px,calc(100vw - 32px));padding:24px 20px;text-align:center;
+    border:1px solid rgba(255,209,102,.42);border-radius:22px;
+    background:linear-gradient(145deg,rgba(48,25,61,.94),rgba(12,13,35,.94));
+    -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+    box-shadow:0 24px 80px rgba(0,0,0,.62),0 0 60px rgba(255,133,37,.2);
+    opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;
+  }
+  .new-year-notice.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+  .new-year-notice h2{font-size:25px;color:#ffd166;margin-bottom:8px}
+  .new-year-notice p{color:rgba(255,255,255,.76);font-size:13px;line-height:1.5}
+  .notify-button{
+    margin-top:16px;padding:11px 16px;border:0;border-radius:999px;cursor:pointer;
+    background:linear-gradient(180deg,#ffdb58,#ff7b14);color:#230c00;
+    font:900 11px/1 inherit;letter-spacing:.06em;text-transform:uppercase;
+    box-shadow:0 0 24px rgba(255,130,30,.4)
+  }
+  .notify-button:hover,.notify-button:focus-visible{filter:brightness(1.12)}
+  .notice-dismiss{margin-top:12px;border:0;background:none;color:rgba(255,255,255,.55);cursor:pointer;font:700 11px inherit}
+  .notice-dismiss:hover,.notice-dismiss:focus-visible{color:#fff}
+  .new-year-caption{
+    min-height:24px;margin:12px 0 2px;color:#fff8e8;font-size:16px;font-weight:900;
+    letter-spacing:.02em;text-shadow:0 0 18px rgba(255,170,60,.55);
+    transition:opacity .2s,transform .2s
+  }
+
   /* ---------- Challenge Credit ---------- */
   .challenge-card{
     position:fixed;left:30px;bottom:24px;z-index:3;pointer-events:auto;
@@ -339,6 +366,16 @@
   <button class="maintenance-close" id="maintenanceClose" type="button" aria-label="Dismiss maintenance update">×</button>
 </div>
 
+<section class="new-year-notice" id="newYearNotice" role="dialog" aria-labelledby="newYearTitle" aria-modal="false">
+  <h2 id="newYearTitle">🎆 Happy New Year 2027!</h2>
+  <div class="new-year-caption" id="newYearCaption">Ready for the countdown?</div>
+  <p>Turn on notifications so you won’t miss the celebration, and listen for the New Year sound!</p>
+  <button class="notify-button" id="notifyButton" type="button">🔔 Turn on notifications</button>
+  <br>
+  <button class="notice-dismiss" id="noticeDismiss" type="button">Maybe later</button>
+</section>
+<audio id="newYearAudio" src="new-year-2027.mp3" preload="auto" hidden></audio>
+
 <aside class="challenge-card" aria-label="Challenge information">
   <div class="eyebrow">Claude Pro Giveaway</div>
   <strong>Online Paputok Edition</strong>
@@ -552,13 +589,66 @@
   const maintenanceBanner = document.getElementById('maintenanceBanner');
   const maintenanceClose  = document.getElementById('maintenanceClose');
   const btnShare          = document.getElementById('btnShare');
+  const newYearNotice     = document.getElementById('newYearNotice');
+  const notifyButton      = document.getElementById('notifyButton');
+  const noticeDismiss     = document.getElementById('noticeDismiss');
+  const newYearAudio      = document.getElementById('newYearAudio');
+  const newYearCaption    = document.getElementById('newYearCaption');
   const countdown         = document.getElementById('countdown');
   const newYear2027       = new Date(2027, 0, 1, 0, 0, 0);
+  let newYearAnnounced = false;
+  const newYearCues = [
+    { time: 0, text: 'The celebration starts now! 🎆' },
+    { time: 3, text: 'Happy New Year 2027!' },
+    { time: 7, text: 'Make a wish. Make it loud.' },
+    { time: 11, text: 'IPUTOKMO! 💥' },
+    { time: 15, text: 'Best wishes from Jacken James ✨' }
+  ];
+
+  function updateNewYearCaption(){
+    const currentTime = newYearAudio.currentTime;
+    let cue = newYearCues[0];
+    for (const candidate of newYearCues){
+      if (candidate.time <= currentTime) cue = candidate;
+    }
+    if (newYearCaption.textContent !== cue.text){
+      newYearCaption.style.opacity = '0';
+      newYearCaption.style.transform = 'translateY(4px)';
+      setTimeout(() => {
+        newYearCaption.textContent = cue.text;
+        newYearCaption.style.opacity = '1';
+        newYearCaption.style.transform = 'translateY(0)';
+      }, 120);
+    }
+  }
+
+  function playNewYearSound(){
+    newYearAudio.currentTime = 0;
+    updateNewYearCaption();
+    newYearAudio.play().catch(() => {
+      // Mobile browsers may require the user to tap the notification button first.
+    });
+  }
+
+  newYearAudio.addEventListener('timeupdate', updateNewYearCaption);
+
+  function showNewYearNotice(){
+    if (newYearAnnounced) return;
+    newYearAnnounced = true;
+    newYearNotice.classList.add('show');
+    playNewYearSound();
+    if ('Notification' in window && Notification.permission === 'granted'){
+      new Notification('🎆 Happy New Year 2027!', {
+        body: 'IPUTOKMO is ready. Open it for the New Year celebration!'
+      });
+    }
+  }
 
   function updateCountdown(){
     const remaining = newYear2027.getTime() - Date.now();
     if (remaining <= 0){
       countdown.innerHTML = '🎆 <span>Happy New Year 2027!</span>';
+      showNewYearNotice();
       return;
     }
     const totalSeconds = Math.floor(remaining / 1000);
@@ -571,6 +661,22 @@
 
   updateCountdown();
   setInterval(updateCountdown, 1000);
+
+  notifyButton.addEventListener('click', async () => {
+    if (newYearAnnounced) playNewYearSound();
+    if (!('Notification' in window)){
+      notifyButton.textContent = 'Notifications unavailable';
+      return;
+    }
+    const permission = await Notification.requestPermission();
+    notifyButton.textContent = permission === 'granted'
+      ? '✓ Notifications enabled'
+      : 'Notifications not enabled';
+  });
+
+  noticeDismiss.addEventListener('click', () => {
+    newYearNotice.classList.remove('show');
+  });
   const countNum         = document.getElementById('countNum');
   const hint             = document.getElementById('hint');
   const vignette         = document.getElementById('vignette');
