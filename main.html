@@ -31,6 +31,17 @@
   .vignette.moody{
     background:radial-gradient(ellipse 70% 60% at 50% 44%, rgba(12,4,28,.22) 0%, rgba(0,0,0,.80) 100%);
   }
+  body.flight-clean .brand,
+  body.flight-clean .badge,
+  body.flight-clean .creator-pill,
+  body.flight-clean .maintenance-banner,
+  body.flight-clean .challenge-card,
+  body.flight-clean .meme-stage,
+  body.flight-clean .meme-progress,
+  body.flight-clean .hint,
+  body.flight-clean .dock{
+    opacity:0!important;pointer-events:none!important;
+  }
 
   /* ---------- Brand ---------- */
   .brand{
@@ -254,6 +265,11 @@
     border:1px solid rgba(255,209,102,.32);
   }
   .dock button.hidden{display:none}
+  .dock #btnLight{display:none}
+  .dock #btnSound{
+    flex:0 0 42px;width:42px;height:42px;padding:0;border-radius:14px;
+    font-size:18px;letter-spacing:0
+  }
 
   @media (max-width:600px){
     html,body{height:100dvh}
@@ -267,7 +283,7 @@
     .maintenance-banner{top:104px;font-size:10px;gap:8px;padding-left:12px}
     .dock{
       bottom:max(112px,calc(env(safe-area-inset-bottom) + 104px));gap:3px;padding:5px;
-      width:calc(100vw - 24px);justify-content:stretch;
+      width:max-content;max-width:calc(100vw - 24px);justify-content:stretch;
       border-radius:22px;
       background:rgba(20,18,39,.72);
       box-shadow:0 10px 34px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.12);
@@ -326,7 +342,8 @@
 <aside class="challenge-card" aria-label="Challenge information">
   <div class="eyebrow">Claude Pro Giveaway</div>
   <strong>Online Paputok Edition</strong>
-  <p>Organized by <b>Daniel Zan Baltazar</b> · Click <b>Sindihan!</b> to start</p>
+  <div class="countdown" id="countdown" aria-live="polite">2027 in <span>loading...</span></div>
+  <p>Organized by <b>Daniel Zan Baltazar</b> · Tap the cracker to start</p>
   <a class="creator-link" href="https://github.com/samcorp-sudo" target="_blank" rel="noopener noreferrer">Created by Jacken James · GitHub ↗</a>
   <button class="share-link" id="btnShare" type="button">↗ Share with friends</button>
 </aside>
@@ -341,12 +358,12 @@
   <div class="meme-progress-fill" id="memeProgressFill"></div>
 </div>
 
-<div class="hint" id="hint">Click the paputok to light the fuse!</div>
+<div class="hint" id="hint">Tap the cracker to light the fuse!</div>
 
 <div class="dock">
   <button id="btnLight" class="primary">🔥 Sindihan!</button>
   <button id="btnSkip" class="hidden">Next Putok →</button>
-  <button id="btnSound" class="on">Sound: On</button>
+  <button id="btnSound" class="on" aria-label="Mute sound" title="Mute sound">🔊</button>
 </div>
 
 <script>
@@ -1015,6 +1032,7 @@
   function startLaunch(){
     state.phase = 'launch';
     state.phaseTime = 0;
+    document.body.classList.add('flight-clean');
     state.apexReached = false;
     state.apexPause = 0;
 
@@ -1040,6 +1058,7 @@
   }
 
   function triggerExplosion(){
+    document.body.classList.remove('flight-clean');
     const mega = state.isFakeout;
     const x = state.px;
     const y = state.py;
@@ -2139,7 +2158,9 @@
     e.stopPropagation();
     state.sound = !state.sound;
     btnSound.classList.toggle('on', state.sound);
-    btnSound.textContent = state.sound ? 'Sound: On' : 'Sound: Off';
+    btnSound.textContent = state.sound ? '🔊' : '🔇';
+    btnSound.setAttribute('aria-label', state.sound ? 'Mute sound' : 'Turn sound on');
+    btnSound.setAttribute('title', state.sound ? 'Mute sound' : 'Turn sound on');
     memeAudio.muted = !state.sound;
     if (!state.sound) stopSizzle();
     else resumeAudio();
@@ -2183,7 +2204,7 @@
   window.addEventListener('resize', resize, { passive: true });
 
   resize();
-  setQuip('May plot twist \'to! Click mo!', 3.2, false);
+  setQuip('May plot twist \'to! Tap mo!', 3.2, false);
   requestAnimationFrame(frame);
 })();
 </script>
