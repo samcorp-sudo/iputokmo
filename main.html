@@ -1,0 +1,2031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#04050d">
+<title>TAKBO NA! — Super Lolo Pro Max</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden}
+  body{
+    background:
+      radial-gradient(ellipse 90% 55% at 50% 100%, rgba(45,58,125,.55), transparent 72%),
+      radial-gradient(ellipse 120% 80% at 50% -10%, rgba(36,12,72,.78), transparent 65%),
+      #04050d;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color:#fff;
+    -webkit-tap-highlight-color:transparent;
+    -webkit-font-smoothing:antialiased;
+    user-select:none;
+  }
+  #scene{
+    position:fixed;inset:0;display:block;width:100%;height:100%;
+    cursor:pointer;touch-action:none;z-index:1;
+  }
+  .vignette{
+    position:fixed;inset:0;z-index:2;pointer-events:none;
+    background:radial-gradient(ellipse 76% 66% at 50% 42%, transparent 45%, rgba(0,0,0,.62) 100%);
+    transition:background .8s ease;
+  }
+  .vignette.moody{
+    background:radial-gradient(ellipse 70% 60% at 50% 44%, rgba(12,4,28,.22) 0%, rgba(0,0,0,.80) 100%);
+  }
+
+  /* ---------- Brand ---------- */
+  .brand{
+    position:fixed;top:24px;left:30px;z-index:3;pointer-events:none;
+    transition:opacity .6s ease;
+  }
+  .brand.dim{opacity:.42}
+  .brand h1{
+    font-size:clamp(24px,4.2vw,44px);
+    font-weight:900;
+    letter-spacing:.14em;
+    line-height:1;
+    background:linear-gradient(180deg,#fffdf5 0%,#ffd86b 52%,#ff6e1a 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 24px rgba(255,140,40,.55));
+  }
+  .brand p{
+    margin-top:8px;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;
+    color:rgba(255,255,255,.58);font-weight:700;
+  }
+
+  /* ---------- Round Badge ---------- */
+  .badge{
+    position:fixed;top:26px;right:30px;z-index:3;pointer-events:none;
+    padding:8px 14px;border-radius:999px;
+    background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.14);
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+    font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+    color:#ffd989;
+    box-shadow:0 8px 24px rgba(0,0,0,.35);
+  }
+  .badge span{color:#fff}
+
+  /* ---------- Kinetic Synced Lyric / Meme Overlay ---------- */
+  .meme-stage{
+    position:fixed;inset:0;z-index:3;pointer-events:none;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:0 28px 90px;
+    opacity:0;transition:opacity .5s ease;
+  }
+  .meme-stage.active{opacity:1}
+
+  .meme-kicker{
+    font-size:11.5px;font-weight:800;letter-spacing:.34em;text-transform:uppercase;
+    color:rgba(255,212,128,.75);
+    margin-bottom:20px;
+    text-shadow:0 0 18px rgba(255,160,60,.45);
+    opacity:0;transform:translateY(8px);
+    transition:opacity .5s ease, transform .5s ease;
+  }
+  .meme-kicker.show{opacity:1;transform:translateY(0)}
+
+  .meme-line{
+    max-width:min(90vw, 820px);
+    text-align:center;
+    font-weight:900;
+    line-height:1.18;
+    font-size:clamp(28px, 5.4vw, 62px);
+    letter-spacing:-0.015em;
+    color:#fff8eb;
+    text-shadow:
+      0 4px 24px rgba(0,0,0,.85),
+      0 0 42px rgba(255,165,70,.38);
+    transform:scale(.92) translateY(14px);
+    opacity:0;
+    transition:opacity .38s ease, transform .48s cubic-bezier(.18,1.35,.35,1), filter .38s ease;
+    filter:blur(4px);
+  }
+  .meme-line.show{
+    opacity:1;transform:scale(1) translateY(0);filter:blur(0);
+  }
+  .meme-line.punch{
+    background:linear-gradient(180deg,#fffef7 0%,#ffd86b 55%,#ff6b2b 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 6px 26px rgba(255,110,30,.55));
+    font-size:clamp(34px, 6.4vw, 76px);
+  }
+  .meme-line.whisper{
+    font-size:clamp(24px, 4.4vw, 48px);
+    color:rgba(225,230,255,.92);
+    font-style:italic;
+    font-weight:700;
+    text-shadow:0 4px 20px rgba(0,0,0,.9), 0 0 30px rgba(130,160,255,.45);
+  }
+  .meme-sub{
+    margin-top:16px;
+    font-size:clamp(13px, 1.9vw, 18px);
+    font-weight:600;
+    letter-spacing:.08em;
+    color:rgba(255,235,200,.78);
+    text-align:center;
+    text-shadow:0 2px 12px rgba(0,0,0,.9);
+    opacity:0;transform:translateY(8px);
+    transition:opacity .45s ease, transform .45s ease;
+  }
+  .meme-sub.show{opacity:1;transform:translateY(0)}
+
+  .meme-progress{
+    position:fixed;left:50%;bottom:88px;transform:translateX(-50%);
+    z-index:3;pointer-events:none;
+    width:min(76vw, 340px);height:4px;border-radius:999px;
+    background:rgba(255,255,255,.14);overflow:hidden;
+    opacity:0;transition:opacity .35s ease;
+  }
+  .meme-progress.show{opacity:1}
+  .meme-progress-fill{
+    height:100%;width:0%;border-radius:999px;
+    background:linear-gradient(90deg,#ffd166,#ff7b14,#ff4d6d);
+    box-shadow:0 0 12px rgba(255,150,40,.75);
+  }
+
+  /* ---------- Hint ---------- */
+  .hint{
+    position:fixed;left:50%;bottom:96px;transform:translateX(-50%);
+    z-index:3;pointer-events:none;
+    font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;
+    color:rgba(255,255,255,.65);font-weight:700;
+    text-shadow:0 2px 12px rgba(0,0,0,.85);
+    animation:pulse 2.2s ease-in-out infinite;
+    transition:opacity .4s ease;
+    white-space:nowrap;
+  }
+  .hint.hide{opacity:0}
+  @keyframes pulse{0%,100%{opacity:.4;transform:translateX(-50%) translateY(0)}50%{opacity:.95;transform:translateX(-50%) translateY(-3px)}}
+
+  /* ---------- Dock ---------- */
+  .dock{
+    position:fixed;left:50%;bottom:24px;transform:translateX(-50%);
+    z-index:5;display:flex;align-items:center;gap:8px;padding:7px;
+    border-radius:999px;
+    background:rgba(255,255,255,.065);
+    border:1px solid rgba(255,255,255,.13);
+    -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+    box-shadow:0 12px 44px rgba(0,0,0,.58), inset 0 1px 0 rgba(255,255,255,.1);
+  }
+  .dock button{
+    appearance:none;-webkit-appearance:none;border:0;background:transparent;
+    color:rgba(255,255,255,.78);
+    font:inherit;font-size:12.5px;font-weight:800;letter-spacing:.07em;
+    padding:11px 16px;border-radius:999px;cursor:pointer;
+    transition:background .18s, color .18s, transform .12s, box-shadow .18s;
+    white-space:nowrap;
+    text-transform:uppercase;
+  }
+  .dock button:hover{background:rgba(255,255,255,.12);color:#fff}
+  .dock button:active{transform:scale(.94)}
+  .dock button.primary{
+    background:linear-gradient(180deg,#ffdb58 0%,#ff7b14 100%);
+    color:#230c00;
+    padding:11px 22px;
+    box-shadow:0 0 26px rgba(255,130,30,.55), inset 0 1px 0 rgba(255,255,255,.55);
+  }
+  .dock button.primary:hover{
+    background:linear-gradient(180deg,#ffe680 0%,#ff8d2e 100%);
+    box-shadow:0 0 34px rgba(255,150,40,.75);
+  }
+  .dock button.primary:disabled{
+    opacity:.52;cursor:not-allowed;transform:none;
+    box-shadow:none;
+  }
+  .dock button.on{
+    background:rgba(255,209,102,.18);
+    color:#ffd97d;
+    border:1px solid rgba(255,209,102,.32);
+  }
+  .dock button.hidden{display:none}
+
+  @media (max-width:600px){
+    .brand{top:16px;left:16px}
+    .brand p{font-size:9px;letter-spacing:.18em}
+    .badge{top:18px;right:14px;font-size:10px;padding:6px 10px}
+    .dock{bottom:16px;gap:4px;padding:5px}
+    .dock button{padding:10px 12px;font-size:11px}
+    .dock button.primary{padding:10px 16px}
+    .hint{bottom:84px;font-size:10px;letter-spacing:.14em}
+    .meme-progress{bottom:82px}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="scene"></canvas>
+<div class="vignette" id="vignette"></div>
+
+<header class="brand" id="brand">
+  <h1>TAKBO NA!</h1>
+  <p>Super Lolo Pro Max &bull; Single Paputok</p>
+</header>
+
+<div class="badge">PUTOK <span id="countNum">#0</span></div>
+
+<!-- Animated text synced to pero-what-if.mp3 -->
+<div class="meme-stage" id="memeStage">
+  <div class="meme-kicker" id="memeKicker">WAIT MUNA...</div>
+  <div class="meme-line" id="memeLine"></div>
+  <div class="meme-sub" id="memeSub"></div>
+</div>
+<div class="meme-progress" id="memeProgress">
+  <div class="meme-progress-fill" id="memeProgressFill"></div>
+</div>
+
+<div class="hint" id="hint">Click the paputok to light the fuse!</div>
+
+<div class="dock">
+  <button id="btnLight" class="primary">🔥 Sindihan!</button>
+  <button id="btnSkip" class="hidden">Next Putok →</button>
+  <button id="btnSound" class="on">Sound: On</button>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ============================================================
+     CANVAS SETUP
+     ============================================================ */
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  const TAU = Math.PI * 2;
+  const GRAV = 540;
+
+  let W = 0, H = 0, DPR = 1;
+  let groundY = 0;
+
+  const rand    = (a, b) => a + Math.random() * (b - a);
+  const pick    = arr => arr[(Math.random() * arr.length) | 0];
+  const clamp   = (v, a, b) => v < a ? a : v > b ? b : v;
+  const lerp    = (a, b, t) => a + (b - a) * t;
+
+  /* ============================================================
+     FILIPINO PERSONAS
+     ============================================================ */
+  const PERSONAS = [
+    { name: 'SUPER LOLO',         body: '#e52521', stripe: '#ffd43b', label: 'TAKBO NA!',     burst: 'willow',  hue: 42  },
+    { name: 'BOGA DELUXE',        body: '#ff4d00', stripe: '#fff176', label: 'WAG HAWAKAN!',  burst: 'double',  hue: 195 },
+    { name: 'FIVE STAR ULTRA',    body: '#d61c4e', stripe: '#4cc9f0', label: 'NO REFUND!',    burst: 'ring',    hue: 330 },
+    { name: 'PLA-PLA NI KUYA',    body: '#7209b7', stripe: '#ffbe0b', label: 'SABOG TO!',     burst: 'crackle', hue: 280 },
+    { name: 'WATUSI TITAN',       body: '#00a878', stripe: '#ffea00', label: 'SINDIHAN NA!',  burst: 'heart',   hue: 345 },
+    { name: 'GOODBYE PINAS',      body: '#1d3557', stripe: '#ff9f1c', label: 'ALIS NA DITO!', burst: 'star',    hue: 170 },
+    { name: 'PICCOLO PRO',        body: '#e63946', stripe: '#a8dadc', label: 'OH NO, TEKA!',  burst: 'chrys',   hue: 18  },
+    { name: 'JUDAS BELT MINI',    body: '#b5179e', stripe: '#fee440', label: 'HOLD MY BEER',  burst: 'fiesta',  hue: 52  }
+  ];
+
+  const IDLE_QUIPS = [
+    'Huy, click mo na!',
+    'May plot twist \'to!',
+    'Tita, takip tenga!',
+    'Handa ka na sa "What If"?',
+    'Bagong taon na!'
+  ];
+
+  const HOVER_QUIPS = [
+    'TEKA LANG PO!!',
+    'Hoy! Kinakahan ako!',
+    'Masakit \'yung rebelasyon!',
+    'Seryoso ka dyan?!',
+    'Promise di ka iiyak?'
+  ];
+
+  const FUSE_QUIPS = [
+    'TAKBO NA KUYA!!',
+    'WAIT LANG! MAY SASABIHIN AKO!',
+    'READY KA NA BA?!',
+    'BYE MAMA!!',
+    'OH NO! OH NO!'
+  ];
+
+  const FAKEOUT_QUIPS = [
+    'Ay... supot? Parang siya?',
+    'Pfft... ghosted tayo?',
+    'Fake news ata? Wait—'
+  ];
+
+  /* ============================================================
+     FRAME-SYNCED MEME TRACK PLAYLIST
+     (Timestamps measured directly from both MP3 files!)
+     ============================================================ */
+  const MEME_TRACKS = [
+    {
+      id: 'whatif1',
+      src: 'pero-what-if.mp3',
+      title: 'Greatest What If',
+      fallbackDur: 34.0,
+      climaxAt: 24.4,
+      cues: [
+        { start: 0.00,  end: 4.10,  kicker: 'PLOT TWIST 1 • GREATEST WHAT IF', text: 'BOOM!!',                                                  sub: 'wait muna... makinig ka...',          style: 'punch'   },
+        { start: 4.10,  end: 7.00,  kicker: '💔 LOVE LIFE CHECK',              text: 'Paano kung bumalik yung greatest what if mo?',            sub: '2027 na... ready ka na ba?',          style: 'normal'  },
+        { start: 7.00,  end: 9.20,  kicker: 'SERYOSONG TANONG',                text: 'Anong gagawin mo?',                                       sub: '🤔 isip-isip muna...',                style: 'punch'   },
+        { start: 9.20,  end: 11.40, kicker: 'OPTION 1',                        text: 'Will you say hi?',                                        sub: '👋 "Uy, kumusta ka na?"',             style: 'whisper' },
+        { start: 11.40, end: 12.45, kicker: 'OPTION 2',                        text: 'No.',                                                     sub: 'walang lingunan.',                    style: 'punch'   },
+        { start: 12.45, end: 14.50, kicker: 'OPTION 2',                        text: 'Just ignore it.',                                         sub: '😌 move on era na tayo',              style: 'whisper' },
+        { start: 14.50, end: 17.00, kicker: 'PLOT TWIST',                      text: 'But you can\'t.',                                         sub: 'ouch. tinamaan ka no?',               style: 'punch'   },
+        { start: 17.00, end: 21.20, kicker: '💔 BREAKING NEWS',                text: 'What if your greatest what if is right in front of you?', sub: 'nagbabasa ng screen ngayon?',         style: 'normal'  },
+        { start: 21.20, end: 22.55, kicker: 'LAST NA TANONG',                  text: 'Ngayon kaya...',                                          sub: '',                                    style: 'whisper' },
+        { start: 22.55, end: 24.40, kicker: 'LAST NA TANONG',                  text: 'Anong gagawin mo?',                                       sub: '✨ click ka na lang ulit...',          style: 'punch'   },
+        { start: 24.40, end: 99.00, kicker: '🎵 HAPPY NEW YEAR 2027',          text: 'Dadalhin kita sa...',                                     sub: 'sana all may ka-spark next year! 🎆', style: 'normal'  }
+      ]
+    },
+    {
+      id: 'whatif2',
+      src: 'what-if-2.mp3',
+      title: 'Nasaan Na Siya?',
+      fallbackDur: 39.5,
+      climaxAt: 31.6,
+      cues: [
+        { start: 0.00,  end: 4.30,  kicker: 'PLOT TWIST 2 • NASAAN NA SIYA?',  text: 'Kasi what if...',                                         sub: 'wait muna... mas masakit \'to...',    style: 'whisper' },
+        { start: 4.30,  end: 8.60,  kicker: '💔 REAL TALK',                    text: 'What if sayang lang naman talaga yung oras mo?',          sub: '2027 na... tuloy pa rin?',            style: 'normal'  },
+        { start: 8.60,  end: 11.40, kicker: 'OH NO...',                        text: 'Yung taong mahal mo...',                                  sub: '',                                    style: 'whisper' },
+        { start: 11.40, end: 15.20, kicker: 'OH NO...',                        text: 'Yung taong pinahahalagahan mo...',                        sub: 'binigay mo na lahat eh...',           style: 'normal'  },
+        { start: 15.20, end: 21.20, kicker: 'SERYOSONG TANONG',                text: 'Bakit, nasaan ba siya ngayon?',                           sub: '👀 tingin sa tabi...',                style: 'punch'   },
+        { start: 21.20, end: 24.40, kicker: '💔 ECHO...',                      text: 'Nasaan na siya?',                                         sub: '',                                    style: 'punch'   },
+        { start: 24.40, end: 27.60, kicker: 'FLASHBACK',                       text: 'Yung nagsabi sa\'yo na mag-i-stay...',                    sub: '😭 promise daw noon...',              style: 'whisper' },
+        { start: 27.60, end: 31.50, kicker: 'FLASHBACK',                       text: 'Anuman mangyari, nandyan sa tabi mo...',                  sub: 'sabi niya \'yun eh...',               style: 'normal'  },
+        { start: 31.50, end: 33.20, kicker: 'PLOT TWIST',                      text: 'Bakit gano\'n?',                                          sub: '',                                    style: 'whisper' },
+        { start: 33.20, end: 99.00, kicker: '💔 FINAL BLOW',                   text: 'Bakit nasa tabi na ng iba?',                              sub: 'HAPPY NEW YEAR!! iyak muna tayo 🎆',  style: 'punch'   }
+      ]
+    }
+  ];
+
+  /* ============================================================
+     STATE
+     ============================================================ */
+  let stars = [];
+  let buildings = [];
+  let parols = [];
+
+  const mouse = { x: 0, y: 0, inside: false };
+
+  const state = {
+    phase: 'idle', // idle | fuse | fakeout | crouch | launch | memeHold | drop
+    phaseTime: 0,
+    time: 0,
+    count: 0,
+    sound: true,
+    personaIdx: 0,
+    persona: PERSONAS[0],
+
+    px: 0, py: 0,
+    vx: 0, vy: 0,
+    rot: 0,
+    sx: 1, sy: 1,
+    fuseLen: 1,
+    fuseDur: 1.65,
+    flightDur: 1.18,
+    isFakeout: false,
+    fakeoutDone: false,
+    heat: 0,
+    blinkTimer: 2.2,
+    blinking: false,
+    quip: '',
+    quipTimer: 0,
+    lastQuipAt: 0,
+    hovering: false,
+    targetX: 0,
+    targetY: 0,
+    apexReached: false,
+    apexPause: 0,
+
+    // Meme audio hold state
+    memeTrackIdx: 0,
+    memeTrack: MEME_TRACKS[0],
+    memeTime: 0,
+    memeCueIdx: -1,
+    memeFallbackEnd: 34.0,
+    memeEnded: false,
+    ambientSparkTimer: 0,
+
+    // FX
+    particles: [],
+    smoke: [],
+    flashes: [],
+    rings: [],
+    rays: [],
+    subBursts: [],
+    confetti: [],
+    scraps: [],
+    sweat: [],
+    shake: 0,
+    hitstop: 0,
+    skyGlow: 0,
+    skyGlowHue: 40,
+    skyGlowX: 0,
+    skyGlowY: 0,
+    hintHidden: false
+  };
+
+  /* ============================================================
+     DOM ELEMENTS
+     ============================================================ */
+  const btnLight         = document.getElementById('btnLight');
+  const btnSkip          = document.getElementById('btnSkip');
+  const btnSound         = document.getElementById('btnSound');
+  const countNum         = document.getElementById('countNum');
+  const hint             = document.getElementById('hint');
+  const vignette         = document.getElementById('vignette');
+  const brandEl          = document.getElementById('brand');
+  const memeStage        = document.getElementById('memeStage');
+  const memeKicker       = document.getElementById('memeKicker');
+  const memeLine         = document.getElementById('memeLine');
+  const memeSub          = document.getElementById('memeSub');
+  const memeProgress     = document.getElementById('memeProgress');
+  const memeProgressFill = document.getElementById('memeProgressFill');
+
+  /* ============================================================
+     AUDIO: Local MP3 Playlist + WebAudio Fireworks SFX
+     ============================================================ */
+  const memeAudio = new Audio(MEME_TRACKS[0].src);
+  memeAudio.preload = 'auto';
+  memeAudio.volume = 0.95;
+
+  memeAudio.addEventListener('ended', () => {
+    state.memeEnded = true;
+  });
+
+  let actx = null, noiseBuf = null, masterGain = null, sizzleNode = null, sizzleGain = null;
+
+  function ensureAudio(){
+    if (actx) return actx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    actx = new AC();
+    masterGain = actx.createGain();
+    masterGain.gain.value = 0.65;
+    masterGain.connect(actx.destination);
+
+    const len = Math.floor(actx.sampleRate * 2.0);
+    noiseBuf = actx.createBuffer(1, len, actx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    return actx;
+  }
+
+  function resumeAudio(){
+    const ac = ensureAudio();
+    if (ac && ac.state === 'suspended') ac.resume();
+  }
+
+  function playNoise(dur, vol, type, f0, q, f1, when){
+    if (!state.sound) return;
+    const ac = ensureAudio();
+    if (!ac || !noiseBuf) return;
+    const t0 = when || ac.currentTime;
+    const src = ac.createBufferSource();
+    src.buffer = noiseBuf;
+    src.loop = true;
+
+    const filt = ac.createBiquadFilter();
+    filt.type = type;
+    filt.Q.value = q == null ? 1 : q;
+    filt.frequency.setValueAtTime(f0, t0);
+    if (f1) filt.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
+
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t0 + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+    src.connect(filt); filt.connect(g); g.connect(masterGain);
+    src.start(t0);
+    src.stop(t0 + dur + 0.06);
+  }
+
+  function playMatchStrike(){
+    if (!state.sound) return;
+    resumeAudio();
+    playNoise(0.14, 0.24, 'bandpass', 2400, 1.5, 5800);
+    playNoise(0.08, 0.16, 'highpass', 3600, 1, null, ensureAudio().currentTime + 0.05);
+  }
+
+  function startSizzle(){
+    stopSizzle();
+    if (!state.sound) return;
+    const ac = ensureAudio();
+    if (!ac || !noiseBuf) return;
+    const src = ac.createBufferSource();
+    src.buffer = noiseBuf;
+    src.loop = true;
+
+    const filt = ac.createBiquadFilter();
+    filt.type = 'bandpass';
+    filt.frequency.value = 5400;
+    filt.Q.value = 0.85;
+
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, ac.currentTime);
+    g.gain.linearRampToValueAtTime(0.085, ac.currentTime + 0.08);
+
+    src.connect(filt); filt.connect(g); g.connect(masterGain);
+    src.start();
+    sizzleNode = src;
+    sizzleGain = g;
+  }
+
+  function stopSizzle(){
+    if (sizzleNode && actx){
+      try {
+        sizzleGain.gain.cancelScheduledValues(actx.currentTime);
+        sizzleGain.gain.setValueAtTime(sizzleGain.gain.value || 0.05, actx.currentTime);
+        sizzleGain.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + 0.05);
+        sizzleNode.stop(actx.currentTime + 0.07);
+      } catch(e){}
+    }
+    sizzleNode = null;
+    sizzleGain = null;
+  }
+
+  function playFakeoutPfft(){
+    if (!state.sound) return;
+    const ac = ensureAudio();
+    if (!ac) return;
+    const t = ac.currentTime;
+    playNoise(0.28, 0.14, 'lowpass', 950, 1.2, 220);
+    [[260, 0.14], [220, 0.34], [175, 0.56]].forEach(([f, delay]) => {
+      const o = ac.createOscillator();
+      const g = ac.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(f, t + delay);
+      o.frequency.linearRampToValueAtTime(f * 0.9, t + delay + 0.18);
+      g.gain.setValueAtTime(0.0001, t + delay);
+      g.gain.exponentialRampToValueAtTime(0.11, t + delay + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + delay + 0.19);
+      o.connect(g); g.connect(masterGain);
+      o.start(t + delay); o.stop(t + delay + 0.22);
+    });
+  }
+
+  function playLaunchWhistle(dur){
+    if (!state.sound) return;
+    const ac = ensureAudio();
+    if (!ac) return;
+    const t = ac.currentTime;
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(280, t);
+    o.frequency.exponentialRampToValueAtTime(2150, t + dur * 0.55);
+    o.frequency.exponentialRampToValueAtTime(1400, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.16, t + 0.06);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(masterGain);
+    o.start(t); o.stop(t + dur + 0.04);
+    playNoise(dur, 0.18, 'bandpass', 580, 1.0, 2600);
+  }
+
+  function playSubPop(vol = 0.22){
+    if (!state.sound) return;
+    const ac = ensureAudio();
+    if (!ac) return;
+    const t = ac.currentTime;
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(135, t);
+    o.frequency.exponentialRampToValueAtTime(42, t + 0.26);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.30);
+    o.connect(g); g.connect(masterGain);
+    o.start(t); o.stop(t + 0.34);
+    playNoise(0.22, vol * 0.6, 'lowpass', 2200, 0.8, 360);
+  }
+
+  function playBigBoom(mega){
+    if (!state.sound) return;
+    const ac = ensureAudio();
+    if (!ac) return;
+    const t = ac.currentTime;
+    const p = mega ? 1.25 : 1.05;
+
+    // Punchy short cinema boom so it blends right into pero-what-if.mp3!
+    const o = ac.createOscillator();
+    const og = ac.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(185, t);
+    o.frequency.exponentialRampToValueAtTime(30, t + 0.58);
+    og.gain.setValueAtTime(0.0001, t);
+    og.gain.exponentialRampToValueAtTime(0.62 * p, t + 0.01);
+    og.gain.exponentialRampToValueAtTime(0.0001, t + 0.72);
+    o.connect(og); og.connect(masterGain);
+    o.start(t); o.stop(t + 0.78);
+
+    playNoise(0.65, 0.34 * p, 'lowpass', 3400, 0.65, 240);
+    playNoise(0.18, 0.24 * p, 'highpass', 3400, 0.6, 8800);
+  }
+
+  function playBoing(){
+    if (!state.sound) return;
+    const ac = ensureAudio();
+    if (!ac) return;
+    const t = ac.currentTime;
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(140, t);
+    o.frequency.exponentialRampToValueAtTime(420, t + 0.11);
+    o.frequency.exponentialRampToValueAtTime(190, t + 0.22);
+    o.frequency.exponentialRampToValueAtTime(290, t + 0.30);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.16, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+    o.connect(g); g.connect(masterGain);
+    o.start(t); o.stop(t + 0.38);
+  }
+
+  function playPopQuip(){
+    if (!state.sound) return;
+    const ac = ensureAudio();
+    if (!ac) return;
+    const t = ac.currentTime;
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(420, t);
+    o.frequency.exponentialRampToValueAtTime(780, t + 0.06);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.06, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+    o.connect(g); g.connect(masterGain);
+    o.start(t); o.stop(t + 0.1);
+  }
+
+  /* ============================================================
+     WORLD GENERATION
+     ============================================================ */
+  function buildWorld(){
+    groundY = H - Math.max(92, Math.min(130, H * 0.16));
+
+    stars = [];
+    const n = Math.round((W * H) / 6800);
+    for (let i = 0; i < n; i++){
+      stars.push({
+        x: Math.random() * W,
+        y: Math.random() * (groundY * 0.88),
+        r: Math.random() * 1.45 + 0.3,
+        a: Math.random() * 0.65 + 0.2,
+        tw: Math.random() * TAU,
+        sp: rand(1.2, 3.8)
+      });
+    }
+
+    buildings = [];
+    let x = -20;
+    while (x < W + 40){
+      const bw = rand(52, 118);
+      const bh = rand(38, Math.min(130, H * 0.20));
+      const wins = [];
+      const cols = Math.floor((bw - 16) / 16);
+      const rows = Math.floor((bh - 18) / 20);
+      for (let r = 0; r < rows; r++){
+        for (let c = 0; c < cols; c++){
+          if (Math.random() < 0.4){
+            wins.push({
+              ox: 10 + c * 16,
+              oy: 12 + r * 20,
+              lit: Math.random() < 0.82 ? '#ffd166' : '#8ecae6'
+            });
+          }
+        }
+      }
+      buildings.push({ x, w: bw, h: bh, roof: Math.random() < 0.35 ? 'peak' : 'flat', wins });
+      x += bw + rand(-8, 10);
+    }
+
+    parols = [];
+    const pn = Math.max(4, Math.floor(W / 240));
+    for (let i = 0; i < pn; i++){
+      parols.push({
+        x: (i + 0.5) * (W / pn) + rand(-28, 28),
+        y: groundY - rand(16, 46),
+        r: rand(7, 11),
+        hue: pick([0, 42, 155, 200, 325]),
+        phase: Math.random() * TAU
+      });
+    }
+
+    if (state.phase === 'idle' || state.phase === 'fuse' || state.phase === 'fakeout' || state.phase === 'crouch'){
+      state.px = W * 0.5;
+      state.py = groundY - 18;
+    }
+  }
+
+  function resize(){
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    buildWorld();
+  }
+
+  /* ============================================================
+     MEME OVERLAY HELPERS
+     ============================================================ */
+  function showMemeCue(idx){
+    const cue = state.memeTrack.cues[idx];
+    if (!cue) return;
+    memeKicker.classList.remove('show');
+    memeLine.classList.remove('show', 'punch', 'whisper');
+    memeSub.classList.remove('show');
+
+    // Force reflow so each line pops with a crisp spring animation
+    void memeLine.offsetWidth;
+
+    memeKicker.textContent = cue.kicker;
+    memeLine.textContent = cue.text;
+    memeSub.textContent = cue.sub || '';
+    if (cue.style === 'punch') memeLine.classList.add('punch');
+    if (cue.style === 'whisper') memeLine.classList.add('whisper');
+
+    memeKicker.classList.add('show');
+    memeLine.classList.add('show');
+    if (cue.sub) memeSub.classList.add('show');
+
+    // Subtle visual sparkle pop on key punchlines!
+    if (cue.style === 'punch' && idx > 0){
+      state.skyGlow = Math.max(state.skyGlow, 0.45);
+      state.skyGlowHue = pick([32, 340, 200, 48]);
+      state.skyGlowX = W * 0.5;
+      state.skyGlowY = H * 0.42;
+      for (let i = 0; i < 22; i++){
+        const a = Math.random() * TAU;
+        const sp = rand(40, 190);
+        spawnSpark(W * 0.5, H * 0.45, Math.cos(a) * sp, Math.sin(a) * sp, state.skyGlowHue, rand(0.6, 1.3), rand(1.6, 3.2), 0.18, 1.8, 0.5, true);
+      }
+    }
+  }
+
+  function hideMemeOverlay(){
+    memeStage.classList.remove('active');
+    memeProgress.classList.remove('show');
+    vignette.classList.remove('moody');
+    brandEl.classList.remove('dim');
+    btnSkip.classList.add('hidden');
+    memeKicker.classList.remove('show');
+    memeLine.classList.remove('show', 'punch', 'whisper');
+    memeSub.classList.remove('show');
+    memeProgressFill.style.width = '0%';
+  }
+
+  function setQuip(text, dur = 1.8, pop = false){
+    state.quip = text;
+    state.quipTimer = dur;
+    state.lastQuipAt = state.time;
+    if (pop) playPopQuip();
+  }
+
+  function hideHint(){
+    if (!state.hintHidden){
+      state.hintHidden = true;
+      hint.classList.add('hide');
+    }
+  }
+
+  /* ============================================================
+     PARTICLE & FX SPAWNERS
+     ============================================================ */
+  function spawnSpark(x, y, vx, vy, hue, life, size, grav = 0.6, drag = 1.5, flicker = 0.35, trail = false){
+    state.particles.push({
+      x, y, px: x, py: y, vx, vy,
+      hue, sat: 100, light: rand(60, 84),
+      life, maxLife: life,
+      size, grav, drag, flicker, trail,
+      seed: Math.random() * TAU
+    });
+  }
+
+  function spawnSmoke(x, y, vx, vy, r, life, alpha = 0.35, color = '210,215,235'){
+    state.smoke.push({ x, y, vx, vy, r, maxR: r * rand(2.3, 3.6), life, maxLife: life, alpha, color });
+  }
+
+  function spawnSweat(x, y, side){
+    state.sweat.push({
+      x, y,
+      vx: side * rand(45, 110),
+      vy: rand(-110, -55),
+      life: rand(0.45, 0.72),
+      maxLife: 0.72,
+      r: rand(3.5, 5.5)
+    });
+  }
+
+  function spawnClusterBurst(x, y, hue, count = 48, power = 1){
+    state.flashes.push({ x, y, r: 120 * power, life: 0.28, maxLife: 0.28, hue });
+    state.rings.push({ x, y, r: 8, maxR: 150 * power, life: 0.42, maxLife: 0.42, hue, lw: 3.5 });
+    for (let i = 0; i < count; i++){
+      const u = Math.random() * 2 - 1;
+      const a = Math.random() * TAU;
+      const sr = Math.sqrt(1 - u * u);
+      const sp = rand(95, 255) * power;
+      spawnSpark(x, y, sr * Math.cos(a) * sp, sr * Math.sin(a) * sp, (hue + rand(-25, 25) + 360) % 360, rand(0.85, 1.55), rand(2.0, 3.6), 0.52, 1.35, 0.55, true);
+    }
+    playSubPop(0.20 * power);
+  }
+
+  /* ============================================================
+     SEQUENCE TRIGGERS
+     ============================================================ */
+  function triggerLight(){
+    resumeAudio();
+    hideHint();
+
+    if (state.phase === 'memeHold') return;
+    if (state.phase !== 'idle') return;
+
+    // Prime memeAudio permission for the upcoming track on user click gesture!
+    const nextTrack = MEME_TRACKS[state.count % MEME_TRACKS.length];
+    if (memeAudio.getAttribute('src') !== nextTrack.src) {
+      memeAudio.src = nextTrack.src;
+    }
+    try {
+      memeAudio.load();
+    } catch(e){}
+
+    state.count++;
+    countNum.textContent = '#' + state.count;
+    btnLight.disabled = true;
+
+    state.phase = 'fuse';
+    state.phaseTime = 0;
+    state.fuseLen = 1;
+    state.fuseDur = rand(1.45, 1.85);
+    state.fakeoutDone = false;
+    state.isFakeout = state.count > 1 && Math.random() < 0.28;
+
+    playMatchStrike();
+    startSizzle();
+    setQuip(pick(FUSE_QUIPS), 1.6, true);
+
+    for (let i = 0; i < 20; i++){
+      const a = Math.random() * TAU;
+      const sp = rand(65, 220);
+      spawnSpark(state.px + 4, state.py - 122, Math.cos(a) * sp, Math.sin(a) * sp, rand(25, 55), rand(0.25, 0.55), rand(1.8, 3.5), 0.7, 2.1, 0.8);
+    }
+  }
+
+  function startCrouch(){
+    state.phase = 'crouch';
+    state.phaseTime = 0;
+    stopSizzle();
+    setQuip('TAKBOOO!!', 0.6, true);
+  }
+
+  function startLaunch(){
+    state.phase = 'launch';
+    state.phaseTime = 0;
+    state.apexReached = false;
+    state.apexPause = 0;
+
+    state.flightDur = 1.18;
+    state.targetX = clamp(W * 0.5 + rand(-W * 0.14, W * 0.14), W * 0.22, W * 0.78);
+    state.targetY = clamp(H * rand(0.11, 0.19), 76, H * 0.22);
+
+    const gLaunch = 420;
+    state.vx = (state.targetX - state.px) / state.flightDur;
+    state.vy = -((state.py - state.targetY) / state.flightDur + 0.5 * gLaunch * state.flightDur);
+    state.shake = 9;
+
+    playLaunchWhistle(state.flightDur + 0.1);
+
+    for (let i = 0; i < 28; i++){
+      spawnSmoke(state.px + rand(-20, 20), groundY - 8, rand(-165, 165), rand(-65, -10), rand(16, 32), rand(0.7, 1.35), 0.4, '235,225,215');
+    }
+    for (let i = 0; i < 44; i++){
+      const a = rand(Math.PI, TAU);
+      const sp = rand(95, 340);
+      spawnSpark(state.px, groundY - 12, Math.cos(a) * sp, Math.sin(a) * sp * 0.5 - 50, rand(20, 52), rand(0.4, 0.85), rand(2, 4.2), 0.9, 1.75, 0.65, true);
+    }
+  }
+
+  function triggerExplosion(){
+    const mega = state.isFakeout;
+    const x = state.px;
+    const y = state.py;
+    const p = state.persona;
+
+    state.hitstop = mega ? 0.06 : 0.04;
+    state.shake = mega ? 26 : 18;
+    state.skyGlow = 1.0;
+    state.skyGlowHue = p.hue;
+    state.skyGlowX = x;
+    state.skyGlowY = y;
+
+    // 1. Massive white-hot core flash
+    state.flashes.push({ x, y, r: mega ? 400 : 300, life: 0.48, maxLife: 0.48, hue: p.hue });
+
+    // 2. Triple expanding shockwave rings
+    state.rings.push({ x, y, r: 12, maxR: mega ? 460 : 350, life: 0.65, maxLife: 0.65, hue: p.hue, lw: 8 });
+    state.rings.push({ x, y, r: 6, maxR: mega ? 330 : 250, life: 0.55, maxLife: 0.55, hue: (p.hue + 48) % 360, lw: 5 });
+    state.rings.push({ x, y, r: 2, maxR: mega ? 210 : 165, life: 0.44, maxLife: 0.44, hue: 55, lw: 3 });
+
+    // 3. Comic starburst impact rays
+    const rayCount = mega ? 22 : 16;
+    for (let i = 0; i < rayCount; i++){
+      const ang = (i / rayCount) * TAU + rand(-0.08, 0.08);
+      state.rays.push({
+        x, y, ang,
+        len: rand(120, mega ? 290 : 220),
+        life: rand(0.24, 0.38),
+        maxLife: 0.38,
+        hue: (p.hue + rand(-25, 45) + 360) % 360,
+        w: rand(3, 7)
+      });
+    }
+
+    // 4. Main shaped firework burst with glowing streak trails
+    const count = mega ? 260 : 190;
+    const baseHue = p.hue;
+    const altHue = (baseHue + rand(48, 165)) % 360;
+
+    for (let i = 0; i < count; i++){
+      let dx = 0, dy = 0, sp = 0;
+      const t = (i / count) * TAU;
+
+      if (p.burst === 'heart'){
+        const hx = 16 * Math.pow(Math.sin(t), 3);
+        const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+        const len = Math.hypot(hx, hy) || 1;
+        dx = hx / len; dy = hy / len;
+        sp = (len / 16) * (mega ? 420 : 340) * rand(0.92, 1.08);
+      } else if (p.burst === 'star'){
+        const pts = 5;
+        const r = 0.48 + 0.52 * Math.abs(Math.cos(t * pts * 0.5));
+        dx = Math.cos(t); dy = Math.sin(t);
+        sp = r * (mega ? 510 : 410) * rand(0.94, 1.06);
+      } else if (p.burst === 'ring'){
+        const inner = i % 3 === 0;
+        dx = Math.cos(t + rand(-0.04, 0.04));
+        dy = Math.sin(t + rand(-0.04, 0.04));
+        sp = (inner ? 210 : (mega ? 430 : 350)) * rand(0.95, 1.05);
+      } else {
+        const u = Math.random() * 2 - 1;
+        const a = Math.random() * TAU;
+        const sr = Math.sqrt(1 - u * u);
+        dx = sr * Math.cos(a);
+        dy = sr * Math.sin(a);
+        sp = rand(p.burst === 'willow' ? 160 : 210, mega ? 560 : 470);
+      }
+
+      const hue = p.burst === 'fiesta' ? rand(0, 360) : (i % 4 === 0 ? altHue : (baseHue + rand(-18, 18) + 360) % 360);
+      spawnSpark(
+        x, y, dx * sp, dy * sp, hue,
+        rand(p.burst === 'willow' ? 2.4 : 1.5, p.burst === 'willow' ? 3.8 : 2.6),
+        rand(2.0, mega ? 4.6 : 3.8),
+        p.burst === 'willow' ? 0.62 : 0.36,
+        p.burst === 'willow' ? 0.72 : 1.28,
+        p.burst === 'crackle' ? 1.0 : 0.25,
+        true
+      );
+    }
+
+    // 5. Delayed secondary sub-bursts during the guitar intro
+    const subs = mega ? 4 : 3;
+    for (let i = 0; i < subs; i++){
+      const ang = (i / subs) * TAU + rand(-0.35, 0.35);
+      const dist = rand(110, mega ? 220 : 170);
+      state.subBursts.push({
+        delay: 0.35 + i * rand(0.28, 0.42),
+        x: clamp(x + Math.cos(ang) * dist, 70, W - 70),
+        y: clamp(y + Math.sin(ang) * dist * 0.65, 65, groundY - 120),
+        hue: (baseHue + rand(40, 220)) % 360,
+        power: rand(0.85, 1.1)
+      });
+    }
+
+    // 6. Smoke + confetti + scraps
+    for (let i = 0; i < 20; i++){
+      const a = Math.random() * TAU;
+      const sp = rand(30, 140);
+      spawnSmoke(x, y, Math.cos(a) * sp, Math.sin(a) * sp, rand(20, 42), rand(1.8, 2.8), 0.24, '225,215,240');
+    }
+    for (let i = 0; i < (mega ? 85 : 58); i++){
+      const a = Math.random() * TAU;
+      const sp = rand(85, 420);
+      state.confetti.push({
+        x, y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 110,
+        w: rand(6, 13), h: rand(4, 9),
+        rot: Math.random() * TAU,
+        vrot: rand(-10, 10),
+        hue: rand(0, 360),
+        life: rand(3.5, 5.5),
+        maxLife: 5.5
+      });
+    }
+    for (let i = 0; i < 10; i++){
+      const a = Math.random() * TAU;
+      const sp = rand(100, 280);
+      state.scraps.push({
+        x, y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 70,
+        rot: Math.random() * TAU,
+        vrot: rand(-8, 8),
+        w: rand(12, 22), h: rand(8, 13),
+        color: i % 2 === 0 ? p.body : p.stripe,
+        life: rand(2.6, 4.0),
+        maxLife: 4.0
+      });
+    }
+
+    playBigBoom(mega);
+
+    // 7. HOLD HERE & PLAY active meme track WITH SYNCED ANIMATED TEXT!
+    const trackIdx = (state.count - 1) % MEME_TRACKS.length;
+    state.memeTrackIdx = trackIdx;
+    state.memeTrack = MEME_TRACKS[trackIdx];
+    state.memeFallbackEnd = state.memeTrack.fallbackDur;
+
+    state.phase = 'memeHold';
+    state.phaseTime = 0;
+    state.memeTime = 0;
+    state.memeCueIdx = -1;
+    state.memeEnded = false;
+    state.ambientSparkTimer = 0.4;
+
+    vignette.classList.add('moody');
+    brandEl.classList.add('dim');
+    memeStage.classList.add('active');
+    memeProgress.classList.add('show');
+    btnSkip.classList.remove('hidden');
+
+    if (memeAudio.getAttribute('src') !== state.memeTrack.src) {
+      memeAudio.src = state.memeTrack.src;
+    }
+    memeAudio.currentTime = 0;
+    memeAudio.muted = !state.sound;
+    memeAudio.play().catch(() => {
+      // If autoplay ever blocks, timeline still animates smoothly via fallback clock
+    });
+
+    state.memeCueIdx = 0;
+    showMemeCue(0);
+  }
+
+  function finishMemeHold(){
+    if (state.phase !== 'memeHold') return;
+    try {
+      memeAudio.pause();
+      memeAudio.currentTime = 0;
+    } catch(e){}
+    hideMemeOverlay();
+    startDropNext();
+  }
+
+  function startDropNext(){
+    state.personaIdx = (state.personaIdx + 1) % PERSONAS.length;
+    state.persona = PERSONAS[state.personaIdx];
+    state.phase = 'drop';
+    state.phaseTime = 0;
+    state.px = W * 0.5;
+    state.py = -140;
+    state.vy = 0;
+    state.rot = rand(-0.22, 0.22);
+    state.sx = 0.85;
+    state.sy = 1.2;
+    state.heat = 0;
+    state.fuseLen = 1;
+    state.isFakeout = false;
+    state.fakeoutDone = false;
+    setQuip('Oh... okay ka lang? Isa pa?', 2.4, false);
+    btnLight.disabled = false;
+  }
+
+  /* ============================================================
+     UPDATE
+     ============================================================ */
+  function update(dt){
+    if (state.hitstop > 0){
+      state.hitstop -= dt;
+      return;
+    }
+
+    state.time += dt;
+    state.phaseTime += dt;
+
+    state.shake = Math.max(0, state.shake - dt * 42);
+    state.skyGlow = Math.max(0, state.skyGlow - dt * 0.95);
+
+    if (state.quipTimer > 0) state.quipTimer -= dt;
+
+    state.blinkTimer -= dt;
+    if (state.blinkTimer <= 0){
+      if (state.blinking){
+        state.blinking = false;
+        state.blinkTimer = rand(1.6, 4.2);
+      } else {
+        state.blinking = true;
+        state.blinkTimer = 0.12;
+      }
+    }
+
+    const distHero = Math.hypot(mouse.x - state.px, mouse.y - (state.py - 56));
+    const wasHover = state.hovering;
+    state.hovering = state.phase === 'idle' && mouse.inside && distHero < 95;
+    if (state.hovering && !wasHover){
+      setQuip(pick(HOVER_QUIPS), 1.6, true);
+      spawnSweat(state.px + 28, state.py - 78, 1);
+    }
+
+    if (state.phase === 'idle'){
+      const bob = Math.sin(state.time * 3.1) * 0.032;
+      state.sx = lerp(state.sx, state.hovering ? 1.07 : 1 + bob, dt * 12);
+      state.sy = lerp(state.sy, state.hovering ? 0.94 : 1 - bob, dt * 12);
+      state.rot = lerp(state.rot, state.hovering ? Math.sin(state.time * 28) * 0.05 : Math.sin(state.time * 1.8) * 0.018, dt * 10);
+      state.px = W * 0.5;
+      state.py = groundY - 18;
+      state.heat = lerp(state.heat, state.hovering ? 0.25 : 0, dt * 6);
+
+      if (state.time - state.lastQuipAt > 4.6 && !state.hovering){
+        setQuip(pick(IDLE_QUIPS), 2.1, false);
+      }
+    }
+
+    else if (state.phase === 'fuse'){
+      state.fuseLen = Math.max(0, 1 - state.phaseTime / state.fuseDur);
+      const panic = 1 - state.fuseLen;
+      state.heat = panic;
+      state.px = W * 0.5 + Math.sin(state.time * (34 + panic * 44)) * (1.8 + panic * 8.5);
+      state.py = groundY - 18;
+      state.rot = Math.sin(state.time * 42) * (0.04 + panic * 0.16);
+      state.sx = 1 + Math.sin(state.time * 30) * 0.055 * panic;
+      state.sy = 1 - Math.sin(state.time * 30) * 0.055 * panic;
+
+      if (Math.random() < dt * (4 + panic * 12)){
+        spawnSweat(state.px + rand(-22, 22), state.py - 84, Math.random() < 0.5 ? -1 : 1);
+      }
+
+      const tip = getFuseTip();
+      for (let i = 0; i < 3; i++){
+        const a = Math.random() * TAU;
+        const sp = rand(45, 185);
+        spawnSpark(tip.x, tip.y, Math.cos(a) * sp, Math.sin(a) * sp - 50, rand(22, 54), rand(0.18, 0.4), rand(1.5, 3.0), 0.85, 2.0, 0.9);
+      }
+      if (Math.random() < 0.4){
+        spawnSmoke(tip.x, tip.y - 4, rand(-16, 16), rand(-48, -22), rand(5, 10), rand(0.45, 0.85), 0.25, '220,220,230');
+      }
+
+      if (state.fuseLen <= 0){
+        if (state.isFakeout && !state.fakeoutDone){
+          state.fakeoutDone = true;
+          state.phase = 'fakeout';
+          state.phaseTime = 0;
+          stopSizzle();
+          playFakeoutPfft();
+          setQuip(pick(FAKEOUT_QUIPS), 1.25, true);
+          for (let i = 0; i < 14; i++){
+            spawnSmoke(state.px, state.py - 104, rand(-44, 44), rand(-85, -30), rand(9, 17), rand(0.8, 1.4), 0.35, '210,210,220');
+          }
+        } else {
+          startCrouch();
+        }
+      }
+    }
+
+    else if (state.phase === 'fakeout'){
+      state.px = W * 0.5;
+      state.py = groundY - 18;
+      state.rot = lerp(state.rot, 0.08, dt * 8);
+      state.sx = lerp(state.sx, 1.08, dt * 6);
+      state.sy = lerp(state.sy, 0.92, dt * 6);
+      state.heat = lerp(state.heat, 0.12, dt * 4);
+
+      if (state.phaseTime > 1.05 && state.phaseTime < 1.15){
+        setQuip('WAIT— OH NO!!', 0.45, true);
+      }
+      if (state.phaseTime > 1.08 && Math.random() < 0.8){
+        const tip = getFuseTip();
+        spawnSpark(tip.x, tip.y, rand(-120, 120), rand(-150, 40), rand(15, 55), 0.25, 3.2, 0.6, 2, 1);
+      }
+      if (state.phaseTime > 1.38){
+        startCrouch();
+      }
+    }
+
+    else if (state.phase === 'crouch'){
+      state.sx = lerp(state.sx, 1.42, dt * 26);
+      state.sy = lerp(state.sy, 0.58, dt * 26);
+      state.rot = 0;
+      state.px = W * 0.5;
+      state.py = groundY - 18;
+      state.heat = 1;
+      if (state.phaseTime > 0.14){
+        startLaunch();
+      }
+    }
+
+    else if (state.phase === 'launch'){
+      if (!state.apexReached){
+        state.vy += 420 * dt;
+        state.px += state.vx * dt;
+        state.py += state.vy * dt;
+        state.rot = Math.atan2(state.vy, state.vx) + Math.PI * 0.5;
+        state.sx = lerp(state.sx, 0.72, dt * 12);
+        state.sy = lerp(state.sy, 1.32, dt * 12);
+
+        state.skyGlow = 0.62;
+        state.skyGlowHue = 32;
+        state.skyGlowX = state.px;
+        state.skyGlowY = state.py;
+
+        const bx = state.px - Math.sin(state.rot) * 14;
+        const by = state.py + Math.cos(state.rot) * 14;
+        for (let i = 0; i < 6; i++){
+          spawnSpark(bx + rand(-5, 5), by + rand(-5, 5), -state.vx * 0.12 + rand(-70, 70), rand(65, 195), rand(22, 54), rand(0.26, 0.62), rand(2.0, 4.2), 0.35, 1.65, 0.75, true);
+        }
+        spawnSmoke(bx + rand(-5, 5), by, rand(-30, 30), rand(20, 60), rand(10, 19), rand(0.85, 1.5), 0.3, '235,228,242');
+
+        if (state.vy >= -30 || state.py <= state.targetY){
+          state.apexReached = true;
+          state.apexPause = 0.11;
+          state.vy = 0;
+          state.vx = 0;
+        }
+      } else {
+        state.apexPause -= dt;
+        state.sx = lerp(state.sx, 1.25, dt * 20);
+        state.sy = lerp(state.sy, 0.85, dt * 20);
+        if (state.apexPause <= 0){
+          triggerExplosion();
+        }
+      }
+    }
+
+    else if (state.phase === 'memeHold'){
+      // Sync clock strictly to the MP3 playback if playing, otherwise smooth fallback clock
+      const playing = !memeAudio.paused && !memeAudio.ended && memeAudio.currentTime > 0;
+      const t = playing ? memeAudio.currentTime : (state.memeTime + dt);
+      state.memeTime = t;
+
+      const dur = (Number.isFinite(memeAudio.duration) && memeAudio.duration > 1)
+        ? memeAudio.duration
+        : state.memeFallbackEnd;
+
+      memeProgressFill.style.width = clamp((t / dur) * 100, 0, 100).toFixed(1) + '%';
+
+      // Advance animated text cues to match the exact voiceover timestamp!
+      const cues = state.memeTrack.cues;
+      let nextIdx = state.memeCueIdx;
+      for (let i = 0; i < cues.length; i++){
+        if (t >= cues[i].start && t < cues[i].end){
+          nextIdx = i;
+          break;
+        }
+      }
+      if (nextIdx !== state.memeCueIdx){
+        state.memeCueIdx = nextIdx;
+        showMemeCue(nextIdx);
+      }
+
+      // Dreamy drifting golden embers while the MP3 plays
+      const isClimax = t > state.memeTrack.climaxAt;
+      state.ambientSparkTimer -= dt;
+      if (state.ambientSparkTimer <= 0){
+        state.ambientSparkTimer = isClimax ? 0.12 : 0.28;
+        spawnSpark(
+          rand(W * 0.08, W * 0.92),
+          rand(H * 0.06, H * 0.65),
+          rand(-22, 22),
+          rand(12, 42),
+          isClimax ? rand(0, 360) : rand(28, 52),
+          rand(1.6, 2.8),
+          rand(1.5, 2.8),
+          0.03, 0.35, 0.6, false
+        );
+      }
+
+      if (state.memeEnded || t >= dur + 0.3){
+        finishMemeHold();
+      }
+    }
+
+    else if (state.phase === 'drop'){
+      state.vy += 1750 * dt;
+      state.py += state.vy * dt;
+      state.rot = lerp(state.rot, 0, dt * 5);
+      const restY = groundY - 18;
+      if (state.py >= restY){
+        state.py = restY;
+        state.vy = 0;
+        state.sx = 1.32;
+        state.sy = 0.72;
+        state.rot = 0;
+        state.phase = 'idle';
+        state.phaseTime = 0;
+        playBoing();
+        for (let i = 0; i < 14; i++){
+          spawnSmoke(state.px + rand(-18, 18), groundY - 4, rand(-95, 95), rand(-35, -8), rand(8, 15), rand(0.45, 0.8), 0.28, '225,220,235');
+        }
+      }
+    }
+
+    for (let i = state.subBursts.length - 1; i >= 0; i--){
+      const sb = state.subBursts[i];
+      sb.delay -= dt;
+      if (sb.delay <= 0){
+        spawnClusterBurst(sb.x, sb.y, sb.hue, 52, sb.power);
+        state.subBursts.splice(i, 1);
+      }
+    }
+
+    updateParticles(dt);
+  }
+
+  function updateParticles(dt){
+    for (let i = state.particles.length - 1; i >= 0; i--){
+      const p = state.particles[i];
+      p.px = p.x; p.py = p.y;
+      const f = Math.exp(-p.drag * dt);
+      p.vx *= f; p.vy *= f;
+      p.vy += GRAV * p.grav * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      p.life -= dt;
+      if (p.life <= 0) state.particles.splice(i, 1);
+    }
+    for (let i = state.smoke.length - 1; i >= 0; i--){
+      const s = state.smoke[i];
+      s.x += s.vx * dt; s.y += s.vy * dt;
+      s.vx *= Math.exp(-1.5 * dt);
+      s.vy -= 14 * dt;
+      s.life -= dt;
+      if (s.life <= 0) state.smoke.splice(i, 1);
+    }
+    for (let i = state.flashes.length - 1; i >= 0; i--){
+      state.flashes[i].life -= dt;
+      if (state.flashes[i].life <= 0) state.flashes.splice(i, 1);
+    }
+    for (let i = state.rings.length - 1; i >= 0; i--){
+      const r = state.rings[i];
+      r.life -= dt;
+      r.r += (r.maxR - r.r) * Math.min(1, dt * 8.5);
+      if (r.life <= 0) state.rings.splice(i, 1);
+    }
+    for (let i = state.rays.length - 1; i >= 0; i--){
+      state.rays[i].life -= dt;
+      if (state.rays[i].life <= 0) state.rays.splice(i, 1);
+    }
+    for (let i = state.sweat.length - 1; i >= 0; i--){
+      const sw = state.sweat[i];
+      sw.vy += 420 * dt;
+      sw.x += sw.vx * dt; sw.y += sw.vy * dt;
+      sw.life -= dt;
+      if (sw.life <= 0) state.sweat.splice(i, 1);
+    }
+    for (let i = state.confetti.length - 1; i >= 0; i--){
+      const c = state.confetti[i];
+      c.vx *= Math.exp(-1.2 * dt);
+      c.vy += 120 * dt;
+      c.vy = Math.min(c.vy, 115);
+      c.x += c.vx * dt + Math.sin(state.time * 4 + c.rot) * 24 * dt;
+      c.y += c.vy * dt;
+      c.rot += c.vrot * dt;
+      c.life -= dt;
+      if (c.life <= 0 || c.y > H + 30) state.confetti.splice(i, 1);
+    }
+    for (let i = state.scraps.length - 1; i >= 0; i--){
+      const sc = state.scraps[i];
+      sc.vx *= Math.exp(-1.4 * dt);
+      sc.vy += 170 * dt;
+      sc.vy = Math.min(sc.vy, 160);
+      sc.x += sc.vx * dt + Math.cos(state.time * 3.5 + sc.rot) * 18 * dt;
+      sc.y += sc.vy * dt;
+      sc.rot += sc.vrot * dt;
+      sc.life -= dt;
+      if (sc.life <= 0 || sc.y > H + 30) state.scraps.splice(i, 1);
+    }
+  }
+
+  function getFuseTip(){
+    const baseLen = 40;
+    const len = baseLen * Math.max(0.05, state.fuseLen);
+    const localX = Math.sin(len * 0.1) * 14 * state.fuseLen;
+    const localY = -98 - len;
+    const cos = Math.cos(state.rot), sin = Math.sin(state.rot);
+    return {
+      x: state.px + localX * state.sx * cos - localY * state.sy * sin,
+      y: state.py + localX * state.sx * sin + localY * state.sy * cos
+    };
+  }
+
+  /* ============================================================
+     RENDER
+     ============================================================ */
+  function render(){
+    ctx.save();
+
+    if (state.shake > 0.2){
+      ctx.translate(rand(-state.shake, state.shake), rand(-state.shake, state.shake));
+    }
+
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    if (state.phase === 'memeHold'){
+      bg.addColorStop(0, '#070414');
+      bg.addColorStop(0.55, '#130c2c');
+      bg.addColorStop(1, '#1e133a');
+    } else {
+      bg.addColorStop(0, '#040511');
+      bg.addColorStop(0.58, '#0c1230');
+      bg.addColorStop(1, '#182148');
+    }
+    ctx.fillStyle = bg;
+    ctx.fillRect(-30, -30, W + 60, H + 60);
+
+    if (state.skyGlow > 0.01){
+      const gr = ctx.createRadialGradient(state.skyGlowX, state.skyGlowY, 10, state.skyGlowX, state.skyGlowY, Math.max(W, H) * 0.72);
+      gr.addColorStop(0, `hsla(${state.skyGlowHue | 0},100%,65%,${(state.skyGlow * 0.34).toFixed(3)})`);
+      gr.addColorStop(1, 'hsla(0,0%,0%,0)');
+      ctx.fillStyle = gr;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    for (let i = 0; i < stars.length; i++){
+      const s = stars[i];
+      const a = s.a * (0.55 + 0.45 * Math.sin(state.time * s.sp + s.tw));
+      ctx.fillStyle = `rgba(218,228,255,${a.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, TAU);
+      ctx.fill();
+    }
+
+    drawSkyline();
+    drawGround();
+
+    for (let i = 0; i < state.smoke.length; i++){
+      const s = state.smoke[i];
+      const t = 1 - s.life / s.maxLife;
+      const r = lerp(s.r, s.maxR, t);
+      const a = s.alpha * (1 - t);
+      ctx.fillStyle = `rgba(${s.color},${a.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, r, 0, TAU);
+      ctx.fill();
+    }
+
+    if (state.phase !== 'memeHold'){
+      drawPaputok();
+    }
+
+    if (state.phase === 'fuse' && state.phaseTime < 0.42){
+      drawMatch();
+    }
+
+    for (let i = 0; i < state.sweat.length; i++){
+      const sw = state.sweat[i];
+      const a = clamp(sw.life / sw.maxLife, 0, 1);
+      ctx.save();
+      ctx.translate(sw.x, sw.y);
+      ctx.fillStyle = `rgba(125,220,255,${(a * 0.92).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, sw.r * 0.72, sw.r * 1.15, Math.atan2(sw.vy, sw.vx) + Math.PI / 2, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+
+    for (let i = 0; i < state.flashes.length; i++){
+      const f = state.flashes[i];
+      const t = clamp(f.life / f.maxLife, 0, 1);
+      const rad = f.r * (1.18 - t * 0.35);
+      const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, rad);
+      g.addColorStop(0, `hsla(${f.hue | 0},100%,95%,${(0.92 * t).toFixed(3)})`);
+      g.addColorStop(0.35, `hsla(${f.hue | 0},100%,65%,${(0.42 * t).toFixed(3)})`);
+      g.addColorStop(1, 'hsla(0,0%,0%,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(f.x - rad, f.y - rad, rad * 2, rad * 2);
+    }
+
+    for (let i = 0; i < state.rays.length; i++){
+      const ry = state.rays[i];
+      const t = clamp(ry.life / ry.maxLife, 0, 1);
+      const len = ry.len * (1.15 - t * 0.4);
+      ctx.save();
+      ctx.translate(ry.x, ry.y);
+      ctx.rotate(ry.ang);
+      ctx.fillStyle = `hsla(${ry.hue | 0},100%,85%,${(0.7 * t).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.moveTo(0, -ry.w * t);
+      ctx.lineTo(len, 0);
+      ctx.lineTo(0, ry.w * t);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    for (let i = 0; i < state.rings.length; i++){
+      const r = state.rings[i];
+      const t = clamp(r.life / r.maxLife, 0, 1);
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, r.r, 0, TAU);
+      ctx.strokeStyle = `hsla(${r.hue | 0},100%,84%,${(0.62 * t).toFixed(3)})`;
+      ctx.lineWidth = r.lw * t + 1;
+      ctx.stroke();
+    }
+
+    for (let i = 0; i < state.particles.length; i++){
+      const p = state.particles[i];
+      const t = clamp(p.life / p.maxLife, 0, 1);
+      let a = Math.pow(t, 1.25);
+      if (p.flicker){
+        a *= 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(state.time * 48 + p.seed));
+      }
+      if (a < 0.01) continue;
+      const r = p.size * (0.42 + 0.6 * t);
+      ctx.globalAlpha = a;
+
+      if (p.trail){
+        ctx.strokeStyle = `hsl(${p.hue | 0},${p.sat}%,${p.light | 0}%)`;
+        ctx.lineWidth = r * 1.45;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(p.px - p.vx * 0.018, p.py - p.vy * 0.018);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = `hsl(${p.hue | 0},${p.sat}%,${Math.min(95, (p.light | 0) + 12)}%)`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r, 0, TAU);
+      ctx.fill();
+
+      if (p.size > 2.4){
+        ctx.globalAlpha = a * 0.24;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r * 2.8, 0, TAU);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+
+    for (let i = 0; i < state.confetti.length; i++){
+      const c = state.confetti[i];
+      const a = clamp(c.life / 0.8, 0, 1);
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.rot);
+      ctx.scale(1, Math.cos(state.time * 7 + c.rot));
+      ctx.globalAlpha = a;
+      ctx.fillStyle = `hsl(${c.hue | 0},95%,62%)`;
+      ctx.fillRect(-c.w * 0.5, -c.h * 0.5, c.w, c.h);
+      ctx.restore();
+    }
+
+    for (let i = 0; i < state.scraps.length; i++){
+      const sc = state.scraps[i];
+      const a = clamp(sc.life / 0.8, 0, 1);
+      ctx.save();
+      ctx.translate(sc.x, sc.y);
+      ctx.rotate(sc.rot);
+      ctx.globalAlpha = a;
+      ctx.fillStyle = sc.color;
+      ctx.fillRect(-sc.w * 0.5, -sc.h * 0.5, sc.w, sc.h);
+      ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(-sc.w * 0.5, -sc.h * 0.5, sc.w, sc.h);
+      ctx.restore();
+    }
+
+    if (state.quipTimer > 0 && state.phase !== 'memeHold' && state.phase !== 'launch'){
+      drawSpeechBubble(state.px, state.py - 165, state.quip);
+    }
+
+    ctx.restore();
+  }
+
+  function drawSkyline(){
+    const flashLift = state.skyGlow * 0.22;
+    for (let i = 0; i < buildings.length; i++){
+      const b = buildings[i];
+      const top = groundY - b.h;
+      ctx.fillStyle = flashLift > 0.02
+        ? `hsla(${state.skyGlowHue | 0},45%,${Math.round(8 + flashLift * 36)}%,1)`
+        : '#090d22';
+      ctx.beginPath();
+      ctx.rect(b.x, top, b.w, b.h + 10);
+      ctx.fill();
+      if (b.roof === 'peak'){
+        ctx.beginPath();
+        ctx.moveTo(b.x - 4, top);
+        ctx.lineTo(b.x + b.w * 0.5, top - 16);
+        ctx.lineTo(b.x + b.w + 4, top);
+        ctx.closePath();
+        ctx.fill();
+      }
+      for (let j = 0; j < b.wins.length; j++){
+        const w = b.wins[j];
+        ctx.fillStyle = w.lit;
+        ctx.globalAlpha = 0.25 + 0.1 * Math.sin(state.time * 1.4 + j);
+        ctx.fillRect(b.x + w.ox, top + w.oy, 7, 10);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    for (let i = 0; i < parols.length; i++){
+      const pr = parols[i];
+      const glow = 0.55 + 0.25 * Math.sin(state.time * 2.5 + pr.phase);
+      const rg = ctx.createRadialGradient(pr.x, pr.y, 0, pr.x, pr.y, pr.r * 2.8);
+      rg.addColorStop(0, `hsla(${pr.hue},100%,75%,${(glow * 0.45).toFixed(3)})`);
+      rg.addColorStop(1, 'hsla(0,0%,0%,0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.arc(pr.x, pr.y, pr.r * 2.8, 0, TAU);
+      ctx.fill();
+
+      ctx.strokeStyle = `hsla(${pr.hue},100%,82%,0.75)`;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let k = 0; k < 10; k++){
+        const ang = (k / 10) * TAU - Math.PI / 2;
+        const rad = k % 2 === 0 ? pr.r : pr.r * 0.46;
+        const px = pr.x + Math.cos(ang) * rad;
+        const py = pr.y + Math.sin(ang) * rad;
+        if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.stroke();
+    }
+  }
+
+  function drawGround(){
+    const g = ctx.createLinearGradient(0, groundY, 0, H);
+    g.addColorStop(0, '#181c36');
+    g.addColorStop(1, '#090b18');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, groundY, W, H - groundY);
+
+    ctx.strokeStyle = 'rgba(255,200,120,0.22)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, groundY);
+    ctx.lineTo(W, groundY);
+    ctx.stroke();
+
+    const sp = ctx.createRadialGradient(W * 0.5, groundY + 12, 8, W * 0.5, groundY + 12, 195);
+    sp.addColorStop(0, state.phase === 'fuse' ? 'rgba(255,155,40,0.36)' : 'rgba(255,215,120,0.18)');
+    sp.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = sp;
+    ctx.beginPath();
+    ctx.ellipse(W * 0.5, groundY + 12, 195, 44, 0, 0, TAU);
+    ctx.fill();
+
+    const bx = W * 0.5;
+    ctx.fillStyle = '#2c233d';
+    roundRect(ctx, bx - 44, groundY - 8, 88, 22, 6);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,210,120,0.35)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.save();
+    roundRect(ctx, bx - 42, groundY - 6, 84, 18, 5);
+    ctx.clip();
+    ctx.fillStyle = 'rgba(255,196,46,0.65)';
+    for (let sx = bx - 54; sx < bx + 54; sx += 18){
+      ctx.beginPath();
+      ctx.moveTo(sx, groundY + 14);
+      ctx.lineTo(sx + 8, groundY + 14);
+      ctx.lineTo(sx + 18, groundY - 8);
+      ctx.lineTo(sx + 10, groundY - 8);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    if (state.phase !== 'memeHold' && state.phase !== 'launch'){
+      const shScale = state.phase === 'drop' ? clamp(1 - (groundY - state.py) / 400, 0.25, 1) : 1;
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.beginPath();
+      ctx.ellipse(state.px, groundY - 4, 34 * shScale, 8 * shScale, 0, 0, TAU);
+      ctx.fill();
+    }
+  }
+
+  function drawPaputok(){
+    const p = state.persona;
+    ctx.save();
+    ctx.translate(state.px, state.py);
+    ctx.rotate(state.rot);
+    ctx.scale(state.sx, state.sy);
+
+    const fLen = 40 * Math.max(0.05, state.fuseLen);
+    ctx.strokeStyle = '#d7b98e';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, -98);
+    ctx.quadraticCurveTo(16 * state.fuseLen, -98 - fLen * 0.55, Math.sin(fLen * 0.1) * 14 * state.fuseLen, -98 - fLen);
+    ctx.stroke();
+
+    if (state.phase === 'fuse'){
+      const tipX = Math.sin(fLen * 0.1) * 14 * state.fuseLen;
+      const tipY = -98 - fLen;
+      const fg = ctx.createRadialGradient(tipX, tipY, 0, tipX, tipY, 22);
+      fg.addColorStop(0, '#ffffff');
+      fg.addColorStop(0.35, '#ffbe0b');
+      fg.addColorStop(1, 'rgba(255,90,0,0)');
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.arc(tipX, tipY, 22, 0, TAU);
+      ctx.fill();
+    }
+
+    const bw = 62, bh = 98;
+    const bg = ctx.createLinearGradient(-bw * 0.5, 0, bw * 0.5, 0);
+    bg.addColorStop(0, shadeColor(p.body, -28));
+    bg.addColorStop(0.32, p.body);
+    bg.addColorStop(0.68, shadeColor(p.body, 22));
+    bg.addColorStop(1, shadeColor(p.body, -34));
+
+    roundRect(ctx, -bw * 0.5, -bh, bw, bh, 12);
+    ctx.fillStyle = bg;
+    ctx.fill();
+
+    if (state.heat > 0.05){
+      roundRect(ctx, -bw * 0.5, -bh, bw, bh, 12);
+      ctx.fillStyle = `rgba(255,80,30,${(state.heat * 0.44).toFixed(3)})`;
+      ctx.fill();
+    }
+
+    ctx.fillStyle = '#2b1b2e';
+    roundRect(ctx, -bw * 0.5 - 3, -bh - 4, bw + 6, 13, 6);
+    ctx.fill();
+    roundRect(ctx, -bw * 0.5 - 3, -10, bw + 6, 13, 6);
+    ctx.fill();
+
+    ctx.save();
+    roundRect(ctx, -bw * 0.5, -bh + 9, bw, bh - 18, 6);
+    ctx.clip();
+    ctx.fillStyle = p.stripe;
+    ctx.fillRect(-bw * 0.5, -34, bw, 16);
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    ctx.fillRect(-bw * 0.36, -bh, 9, bh);
+    ctx.restore();
+
+    ctx.strokeStyle = '#120818';
+    ctx.lineWidth = 3;
+    roundRect(ctx, -bw * 0.5, -bh, bw, bh, 12);
+    ctx.stroke();
+
+    ctx.fillStyle = '#1b0d00';
+    ctx.font = '900 8px ui-sans-serif, system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(p.label, 0, -26);
+
+    drawFace(0, -64);
+
+    if (state.phase === 'fuse' || state.phase === 'crouch' || state.phase === 'launch'){
+      ctx.strokeStyle = '#120818';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      const wave = Math.sin(state.time * 36) * 8;
+      ctx.beginPath();
+      ctx.moveTo(-31, -52);
+      ctx.quadraticCurveTo(-50, -70 + wave, -36, -94);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(31, -52);
+      ctx.quadraticCurveTo(50, -70 - wave, 36, -94);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function drawFace(cx, cy){
+    const panic = state.phase === 'fuse' || state.phase === 'crouch' || state.phase === 'launch';
+    const shocked = state.phase === 'fakeout' && state.phaseTime > 1.02;
+    const eyeR = panic || shocked || state.hovering ? 11.5 : 9.5;
+    const lookX = mouse.inside ? clamp((mouse.x - state.px) / 180, -1, 1) * 3.5 : Math.sin(state.time * 1.4) * 2;
+    const lookY = mouse.inside ? clamp((mouse.y - (state.py - 60)) / 180, -1, 1) * 2.5 : 0;
+
+    for (const side of [-1, 1]){
+      const ex = cx + side * 13.5;
+      const ey = cy;
+
+      ctx.fillStyle = '#fff';
+      ctx.strokeStyle = '#140814';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      if (state.blinking && !panic && !shocked){
+        ctx.moveTo(ex - eyeR * 0.8, ey);
+        ctx.lineTo(ex + eyeR * 0.8, ey);
+        ctx.stroke();
+        continue;
+      }
+      ctx.arc(ex, ey, eyeR, 0, TAU);
+      ctx.fill();
+      ctx.stroke();
+
+      const pr = panic || shocked ? 3.2 : 4.6;
+      const px = ex + (panic ? Math.sin(state.time * 40 + side) * 2.5 : lookX);
+      const py = ey + (panic ? Math.cos(state.time * 36) * 2 : lookY);
+      ctx.fillStyle = '#111';
+      ctx.beginPath();
+      ctx.arc(px, py, pr, 0, TAU);
+      ctx.fill();
+
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(px - 1.5, py - 1.5, 1.5, 0, TAU);
+      ctx.fill();
+
+      ctx.strokeStyle = '#140814';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      if (panic || shocked){
+        ctx.moveTo(ex - 7, ey - 15 - (side === 1 ? 3 : 0));
+        ctx.lineTo(ex + 7, ey - 15 - (side === -1 ? 3 : 0));
+      } else if (state.hovering){
+        ctx.moveTo(ex - 7, ey - 15);
+        ctx.lineTo(ex + 7, ey - 14);
+      } else {
+        ctx.moveTo(ex - 6, ey - 13);
+        ctx.lineTo(ex + 6, ey - 13);
+      }
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = '#140814';
+    ctx.fillStyle = '#2d0610';
+    ctx.lineWidth = 2.6;
+    if (panic || shocked){
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 19, 8.5 + Math.sin(state.time * 32) * 1.5, 10, 0, 0, TAU);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ff6b8b';
+      ctx.beginPath();
+      ctx.arc(cx, cy + 23, 4.5, 0, Math.PI, false);
+      ctx.fill();
+    } else if (state.phase === 'fakeout'){
+      ctx.beginPath();
+      ctx.arc(cx, cy + 20, 5, 0, TAU);
+      ctx.stroke();
+    } else if (state.hovering){
+      ctx.beginPath();
+      ctx.moveTo(cx - 9, cy + 19);
+      ctx.quadraticCurveTo(cx - 3, cy + 15, cx, cy + 19);
+      ctx.quadraticCurveTo(cx + 3, cy + 22, cx + 9, cy + 18);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(cx, cy + 14, 7.5, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+    }
+  }
+
+  function drawMatch(){
+    const t = clamp(state.phaseTime / 0.42, 0, 1);
+    const mx = lerp(state.px + 100, state.px + 18, Math.sin(t * Math.PI * 0.5));
+    const my = lerp(state.py - 170, state.py - 134, Math.sin(t * Math.PI * 0.5));
+    ctx.save();
+    ctx.translate(mx, my);
+    ctx.rotate(0.55 - t * 0.15);
+    ctx.fillStyle = '#e5c191';
+    ctx.fillRect(0, -3.5, 58, 7);
+    ctx.fillStyle = '#ff3b30';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 8, 6, 0, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = '#ffd60a';
+    ctx.beginPath();
+    ctx.ellipse(-6, -6, 6, 10, -0.35, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawSpeechBubble(x, y, text){
+    ctx.save();
+    ctx.font = '800 14px ui-sans-serif, system-ui, -apple-system, sans-serif';
+    const padX = 16;
+    const tw = ctx.measureText(text).width;
+    const bw = Math.min(W - 32, tw + padX * 2);
+    const bh = 38;
+    const bx = clamp(x - bw * 0.5, 16, W - bw - 16);
+    const by = y - bh;
+
+    ctx.fillStyle = '#fffdf7';
+    ctx.strokeStyle = '#181020';
+    ctx.lineWidth = 3;
+    roundRect(ctx, bx, by, bw, bh, 14);
+    ctx.fill();
+    ctx.stroke();
+
+    const tx = clamp(x, bx + 18, bx + bw - 18);
+    ctx.beginPath();
+    ctx.moveTo(tx - 7, by + bh - 2);
+    ctx.lineTo(tx, by + bh + 11);
+    ctx.lineTo(tx + 7, by + bh - 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#fffdf7';
+    ctx.fillRect(tx - 6, by + bh - 4, 12, 4);
+
+    ctx.fillStyle = '#180c1c';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, bx + bw * 0.5, by + bh * 0.5 + 1);
+    ctx.restore();
+  }
+
+  function roundRect(c, x, y, w, h, r){
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.lineTo(x + w - r, y);
+    c.quadraticCurveTo(x + w, y, x + w, y + r);
+    c.lineTo(x + w, y + h - r);
+    c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    c.lineTo(x + r, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - r);
+    c.lineTo(x, y + r);
+    c.quadraticCurveTo(x, y, x + r, y);
+    c.closePath();
+  }
+
+  function shadeColor(hex, amt){
+    const num = parseInt(hex.slice(1), 16);
+    const r = clamp((num >> 16) + amt, 0, 255);
+    const g = clamp(((num >> 8) & 0x00ff) + amt, 0, 255);
+    const b = clamp((num & 0x0000ff) + amt, 0, 255);
+    return `rgb(${r},${g},${b})`;
+  }
+
+  /* ============================================================
+     LOOP & INPUT
+     ============================================================ */
+  let last = performance.now();
+  function frame(now){
+    let dt = (now - last) / 1000;
+    last = now;
+    dt = clamp(dt, 0, 0.05);
+    update(dt);
+    render();
+    requestAnimationFrame(frame);
+  }
+
+  canvas.addEventListener('pointermove', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    mouse.x = e.clientX - rect.left;
+    mouse.y = e.clientY - rect.top;
+    mouse.inside = true;
+  }, { passive: true });
+
+  canvas.addEventListener('pointerleave', () => {
+    mouse.inside = false;
+  });
+
+  canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    triggerLight();
+  }, { passive: false });
+
+  btnLight.addEventListener('click', (e) => {
+    e.stopPropagation();
+    triggerLight();
+  });
+
+  btnSkip.addEventListener('click', (e) => {
+    e.stopPropagation();
+    finishMemeHold();
+  });
+
+  btnSound.addEventListener('click', (e) => {
+    e.stopPropagation();
+    state.sound = !state.sound;
+    btnSound.classList.toggle('on', state.sound);
+    btnSound.textContent = state.sound ? 'Sound: On' : 'Sound: Off';
+    memeAudio.muted = !state.sound;
+    if (!state.sound) stopSizzle();
+    else resumeAudio();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' || e.key === ' ' || e.key === 'Enter'){
+      e.preventDefault();
+      if (state.phase === 'memeHold') finishMemeHold();
+      else triggerLight();
+    }
+  });
+
+  window.addEventListener('resize', resize, { passive: true });
+
+  resize();
+  setQuip('May plot twist \'to! Click mo!', 3.2, false);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
