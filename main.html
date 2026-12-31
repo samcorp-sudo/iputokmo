@@ -158,6 +158,12 @@
     color:#ffd166;font-family:inherit;font-size:11px;font-weight:800;line-height:1.2;cursor:pointer
   }
   .share-link:hover,.share-link:focus-visible{color:#fff;text-decoration:underline}
+  .notify-now{
+    display:block;margin-top:10px;padding:8px 11px;border:1px solid rgba(255,209,102,.35);
+    border-radius:999px;background:rgba(255,209,102,.12);color:#ffd166;cursor:pointer;
+    font:800 10px/1 inherit;letter-spacing:.05em;text-transform:uppercase
+  }
+  .notify-now:hover,.notify-now:focus-visible{background:rgba(255,209,102,.22);color:#fff}
 
   /* ---------- Kinetic Synced Lyric / Meme Overlay ---------- */
   .meme-stage{
@@ -253,7 +259,7 @@
 
   /* ---------- Dock ---------- */
   .dock{
-    position:fixed;left:50%;bottom:132px;transform:translateX(-50%);
+    position:fixed;left:24px;bottom:132px;transform:none;
     z-index:5;display:flex;align-items:center;gap:8px;padding:7px;
     border-radius:999px;
     background:rgba(255,255,255,.065);
@@ -309,6 +315,7 @@
     .creator-pill{top:55px;right:14px;font-size:9px;padding:6px 9px}
     .maintenance-banner{top:104px;font-size:10px;gap:8px;padding-left:12px}
     .dock{
+      left:16px;
       bottom:max(112px,calc(env(safe-area-inset-bottom) + 104px));gap:3px;padding:5px;
       width:max-content;max-width:calc(100vw - 24px);justify-content:stretch;
       border-radius:22px;
@@ -343,7 +350,7 @@
     .badge{top:max(18px,calc(env(safe-area-inset-top) + 10px))}
     .creator-pill{top:max(55px,calc(env(safe-area-inset-top) + 47px))}
     .maintenance-banner{top:max(104px,calc(env(safe-area-inset-top) + 96px))}
-    .dock{bottom:max(112px,calc(env(safe-area-inset-bottom) + 104px))}
+    .dock{left:16px;bottom:max(112px,calc(env(safe-area-inset-bottom) + 104px))}
   }
 </style>
 </head>
@@ -379,10 +386,10 @@
 <aside class="challenge-card" aria-label="Challenge information">
   <div class="eyebrow">Claude Pro Giveaway</div>
   <strong>Online Paputok Edition</strong>
-  <div class="countdown" id="countdown" aria-live="polite">2027 in <span>loading...</span></div>
   <p>Organized by <b>Daniel Zan Baltazar</b> · Tap the cracker to start</p>
   <a class="creator-link" href="https://github.com/samcorp-sudo" target="_blank" rel="noopener noreferrer">Created by Jacken James · GitHub ↗</a>
   <button class="share-link" id="btnShare" type="button">↗ Share with friends</button>
+  <button class="notify-now" id="notifyNowButton" type="button">🔔 Enable notifications now</button>
 </aside>
 
 <!-- Animated text synced to pero-what-if.mp3 -->
@@ -591,6 +598,7 @@
   const btnShare          = document.getElementById('btnShare');
   const newYearNotice     = document.getElementById('newYearNotice');
   const notifyButton      = document.getElementById('notifyButton');
+  const notifyNowButton   = document.getElementById('notifyNowButton');
   const noticeDismiss     = document.getElementById('noticeDismiss');
   const newYearAudio      = document.getElementById('newYearAudio');
   const newYearCaption    = document.getElementById('newYearCaption');
@@ -662,17 +670,23 @@
   updateCountdown();
   setInterval(updateCountdown, 1000);
 
-  notifyButton.addEventListener('click', async () => {
+  async function requestNotifications(button){
     if (newYearAnnounced) playNewYearSound();
     if (!('Notification' in window)){
-      notifyButton.textContent = 'Notifications unavailable';
+      button.textContent = 'Notifications unavailable';
       return;
     }
     const permission = await Notification.requestPermission();
-    notifyButton.textContent = permission === 'granted'
+    const message = permission === 'granted'
       ? '✓ Notifications enabled'
       : 'Notifications not enabled';
-  });
+    button.textContent = message;
+    notifyNowButton.textContent = message;
+    notifyButton.textContent = message;
+  }
+
+  notifyButton.addEventListener('click', () => requestNotifications(notifyButton));
+  notifyNowButton.addEventListener('click', () => requestNotifications(notifyNowButton));
 
   noticeDismiss.addEventListener('click', () => {
     newYearNotice.classList.remove('show');
