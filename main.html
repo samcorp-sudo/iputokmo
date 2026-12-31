@@ -130,6 +130,11 @@
   .notify-button:hover,.notify-button:focus-visible{filter:brightness(1.12)}
   .notice-dismiss{margin-top:12px;border:0;background:none;color:rgba(255,255,255,.55);cursor:pointer;font:700 11px inherit}
   .notice-dismiss:hover,.notice-dismiss:focus-visible{color:#fff}
+  .notice-close{
+    position:absolute;top:10px;right:12px;width:30px;height:30px;border:0;border-radius:50%;
+    background:rgba(255,255,255,.1);color:#fff;cursor:pointer;font-size:20px;line-height:28px
+  }
+  .notice-close:hover,.notice-close:focus-visible{background:rgba(255,255,255,.22)}
   .new-year-caption{
     min-height:24px;margin:12px 0 2px;color:#fff8e8;font-size:16px;font-weight:900;
     letter-spacing:.02em;text-shadow:0 0 18px rgba(255,170,60,.55);
@@ -167,6 +172,11 @@
     color:#ffd166;font-family:inherit;font-size:11px;font-weight:800;line-height:1.2;cursor:pointer
   }
   .share-link:hover,.share-link:focus-visible{color:#fff;text-decoration:underline}
+  .refresh-link{
+    display:inline-flex;margin:8px 0 0 8px;padding:0;border:0;background:none;
+    color:#b9a8ff;font-family:inherit;font-size:11px;font-weight:800;line-height:1.2;cursor:pointer
+  }
+  .refresh-link:hover,.refresh-link:focus-visible{color:#fff;text-decoration:underline}
   .notify-now{
     display:inline-flex;margin-top:10px;margin-right:8px;padding:8px 11px;border:1px solid rgba(255,209,102,.35);
     border-radius:999px;background:rgba(255,209,102,.12);color:#ffd166;cursor:pointer;
@@ -394,10 +404,12 @@
 </div>
 
 <section class="new-year-notice" id="newYearNotice" role="dialog" aria-labelledby="newYearTitle" aria-modal="false">
+  <button class="notice-close" id="noticeClose" type="button" aria-label="Close New Year notice">×</button>
   <h2 id="newYearTitle">🎆 Happy New Year 2027!</h2>
   <div class="new-year-caption" id="newYearCaption">Ready for the countdown?</div>
   <p>Turn on notifications <strong>now</strong> so you won’t miss the New Year celebration and sound!</p>
   <button class="notify-button" id="notifyButton" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Zm-8.5 12h5a2.5 2.5 0 0 1-5 0Z"/></svg> Enable notifications now</button>
+  <button class="notify-button" id="playNewYearButton" type="button">▶ Play New Year sound</button>
   <br>
   <button class="notice-dismiss" id="noticeDismiss" type="button">Maybe later</button>
 </section>
@@ -410,6 +422,7 @@
   <a class="creator-link" href="https://github.com/samcorp-sudo" target="_blank" rel="noopener noreferrer"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.51c.47.09.64-.2.64-.45v-1.76c-2.62.57-3.17-1.1-3.17-1.1-.43-1.08-1.05-1.37-1.05-1.37-.86-.59.07-.58.07-.58.95.07 1.45.98 1.45.98.85 1.45 2.23 1.03 2.78.79.09-.62.33-1.03.6-1.27-2.09-.24-4.29-1.05-4.29-4.67 0-1.03.37-1.87.98-2.53-.1-.24-.43-1.2.09-2.5 0 0 .8-.25 2.62.97A9.1 9.1 0 0 1 12 7.2c.81 0 1.62.11 2.38.32 1.82-1.22 2.62-.97 2.62-.97.52 1.3.19 2.26.09 2.5.61.66.98 1.5.98 2.53 0 3.63-2.2 4.43-4.3 4.66.34.29.64.85.64 1.72v2.6c0 .25.17.54.65.45A9.5 9.5 0 0 0 12 2.5Z"/></svg> Created by Jacken James · GitHub</a>
   <a class="facebook-link" href="https://www.facebook.com/itsmejacken/about" target="_blank" rel="noopener noreferrer"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.4 21v-8h2.7l.4-3h-3.1V8.1c0-.87.24-1.46 1.5-1.46h1.7V4a22 22 0 0 0-2.47-.13c-2.45 0-4.13 1.5-4.13 4.23V10H7.3v3H10v8h3.4Z"/></svg> Follow Jacken James on Facebook</a>
   <button class="share-link" id="btnShare" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a3 3 0 1 0-2.83-4H15a3 3 0 0 0 .17 1L8.9 8.14a3 3 0 1 0 0 7.72l6.27 3.14A3 3 0 1 0 16 17.1l-6.27-3.14a3.02 3.02 0 0 0 0-1.92L16 8.9c.52.67 1.34 1.1 2 1.1Z"/></svg> Share with friends</button>
+  <button class="refresh-link" id="btnRefresh" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8a7 7 0 0 0-12.1-1.9L5 8h5V6H8.6A5 5 0 1 1 7 15.5l-1.4 1.4A7 7 0 0 0 19 8Z"/></svg> Refresh</button>
   <button class="notify-now" id="notifyNowButton" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Zm-8.5 12h5a2.5 2.5 0 0 1-5 0Z"/></svg> Enable notifications now</button>
   <button class="sound-icon" id="btnSoundCard" type="button" aria-label="Mute sound" title="Mute sound"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12.5 3a4.5 4.5 0 0 0-2-3.75v7.5A4.5 4.5 0 0 0 16.5 12Zm0-8v2a7 7 0 0 1 0 12v2a9 9 0 0 0 0-16Z"/></svg></button>
 </aside>
@@ -620,10 +633,13 @@
   const maintenanceBanner = document.getElementById('maintenanceBanner');
   const maintenanceClose  = document.getElementById('maintenanceClose');
   const btnShare          = document.getElementById('btnShare');
+  const btnRefresh        = document.getElementById('btnRefresh');
   const newYearNotice     = document.getElementById('newYearNotice');
   const notifyButton      = document.getElementById('notifyButton');
   const notifyNowButton   = document.getElementById('notifyNowButton');
   const noticeDismiss     = document.getElementById('noticeDismiss');
+  const noticeClose       = document.getElementById('noticeClose');
+  const playNewYearButton = document.getElementById('playNewYearButton');
   const newYearAudio      = document.getElementById('newYearAudio');
   const newYearCaption    = document.getElementById('newYearCaption');
   const countdown         = document.getElementById('countdown');
@@ -714,10 +730,18 @@
 
   notifyButton.addEventListener('click', () => requestNotifications(notifyButton));
   notifyNowButton.addEventListener('click', () => requestNotifications(notifyNowButton));
-
-  noticeDismiss.addEventListener('click', () => {
-    newYearNotice.classList.remove('show');
+  playNewYearButton.addEventListener('click', () => {
+    playNewYearSound();
+    playNewYearButton.textContent = '✓ Playing New Year sound';
   });
+
+  function closeNewYearNotice(e){
+    if (e){ e.preventDefault(); e.stopPropagation(); }
+    newYearNotice.classList.remove('show');
+  }
+
+  noticeDismiss.addEventListener('click', closeNewYearNotice);
+  noticeClose.addEventListener('click', closeNewYearNotice);
   const countNum         = document.getElementById('countNum');
   const hint             = document.getElementById('hint');
   const vignette         = document.getElementById('vignette');
@@ -2362,6 +2386,11 @@
     } catch (err) {
       if (err && err.name !== 'AbortError') btnShare.textContent = 'Share unavailable';
     }
+  });
+
+  btnRefresh.addEventListener('click', (e) => {
+    e.stopPropagation();
+    window.location.reload();
   });
 
   window.addEventListener('keydown', (e) => {
