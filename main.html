@@ -110,15 +110,16 @@
   .maintenance-close:hover,.maintenance-close:focus-visible{background:rgba(255,255,255,.2)}
 
   .new-year-notice{
-    position:fixed;left:50%;top:50%;z-index:8;transform:translate(-50%,-50%) scale(.96);
+    position:fixed;left:50%;top:50%;z-index:9999;transform:translate(-50%,-50%) scale(.96);
     width:min(390px,calc(100vw - 32px));padding:24px 20px;text-align:center;
     border:1px solid rgba(255,209,102,.42);border-radius:22px;
     background:linear-gradient(145deg,rgba(48,25,61,.94),rgba(12,13,35,.94));
     -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
     box-shadow:0 24px 80px rgba(0,0,0,.62),0 0 60px rgba(255,133,37,.2);
-    opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;
+    opacity:0;pointer-events:none;touch-action:manipulation;transition:opacity .3s,transform .3s;
   }
   .new-year-notice.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+  .new-year-notice button{position:relative;z-index:1;pointer-events:auto;touch-action:manipulation}
   .new-year-notice h2{font-size:25px;color:#ffd166;margin-bottom:8px}
   .new-year-notice p{color:rgba(255,255,255,.76);font-size:13px;line-height:1.5}
   .notify-button{
@@ -742,6 +743,11 @@
 
   noticeDismiss.addEventListener('click', closeNewYearNotice);
   noticeClose.addEventListener('click', closeNewYearNotice);
+  newYearNotice.addEventListener('click', (e) => {
+    const target = e.target.closest('button');
+    if (!target) return;
+    if (target === noticeClose || target === noticeDismiss) closeNewYearNotice(e);
+  });
   const countNum         = document.getElementById('countNum');
   const hint             = document.getElementById('hint');
   const vignette         = document.getElementById('vignette');
