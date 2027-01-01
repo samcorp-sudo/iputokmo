@@ -119,7 +119,12 @@
     box-shadow:0 24px 80px rgba(0,0,0,.62),0 0 60px rgba(255,133,37,.2);
     opacity:0;pointer-events:none;touch-action:manipulation;transition:opacity .3s,transform .3s;
   }
-  .new-year-notice.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+  .new-year-notice.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1);animation:newYearAutoClose 3s ease forwards}
+  @keyframes newYearAutoClose{
+    0%,10%{opacity:1;visibility:visible}
+    82%{opacity:1;visibility:visible}
+    100%{opacity:0;visibility:hidden;pointer-events:none}
+  }
   .new-year-notice button{position:relative;z-index:1;pointer-events:auto;touch-action:manipulation}
   .new-year-notice h2{font-size:25px;color:#ffd166;margin-bottom:8px}
   .new-year-notice p{color:rgba(255,255,255,.76);font-size:13px;line-height:1.5}
